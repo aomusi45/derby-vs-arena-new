@@ -106,6 +106,13 @@ def build_game(card: dict) -> str:
         if count != 1:
             raise ValueError(f'エンジンの対応部分が変更されています（{count}件）：{old[:65]}')
         original = original.replace(old, new, 1)
+    # V13: boost the final normalized COM abilities, after the existing -10.
+    # Stability is explicitly excluded; player snapshots are untouched.
+    old_stats = "for(const key of keySet)h[key]=Math.max(0,clamp(numeric(stats[key],80),0,500)-(row.isCom?10:0));"
+    new_stats = old_stats + "\n  if(row.isCom===true)for(const key of keySet)if(key!=='stability')h[key]*=1.3;"
+    if original.count(old_stats) != 1:
+        raise ValueError('Official VS COM ability adjustment point mismatch')
+    original = original.replace(old_stats, new_stats, 1)
     # Only the official production's roster SOURCE is switched. The original
     # physics, motion, camera, finish and recorder remain untouched.
     # Arena-only S/SS equal-weight lottery. Do not change the normal game's
