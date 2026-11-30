@@ -2685,7 +2685,7 @@ body[data-game-screen] .shell > #df197RaceConfirm:not([hidden]){display:flex!imp
 <section aria-label="購入した馬券の結果" class="bet-result" hidden="" id="betResultPanel"><h2>購入馬券の結果</h2><div id="betResultRows"></div></section>
 <button id="resultToRaceHome" type="button">📅 レースホームへ戻る・次のレースを選ぶ</button><button hidden="" id="dfV30VsReturnResult" type="button">⚔ VS出走馬選択へ戻る</button>
 </section>
-<div class="control-strip"><button class="pill" hidden="" id="dfV30VsReturn" type="button">⚔ VS出走馬選択へ</button><strong>速度</strong><button class="pill active" data-speed="1">1×</button><button class="pill" data-speed="2">2×</button><button class="pill" data-speed="4">4×</button><button class="pill df105-pause-control" disabled="" id="viewportPauseBtn" type="button">Ⅱ 一時停止</button><button class="pill" id="dbfPredictionReturnPaper" type="button" onclick="window.parent.dbfExitPredictionRace()">新聞に戻る</button><button type="button" id="dfNormalFinishButton" class="df182-finish-control is-primary" hidden aria-label="レースを終了して確定着順へ進む">終了</button></div>
+<div class="control-strip"><strong>速度</strong><button class="pill active" data-speed="1">1×</button><button class="pill" data-speed="2">2×</button><button class="pill" data-speed="4">4×</button><button class="pill df105-pause-control" disabled="" id="viewportPauseBtn" type="button">Ⅱ 一時停止</button><button class="pill" id="dbfPredictionReturnPaper" type="button" onclick="window.parent.dbfExitPredictionRace()">新聞に戻る</button><button type="button" id="dfNormalFinishButton" class="df182-finish-control is-primary" hidden aria-label="レースを終了して確定着順へ進む">終了</button></div>
 <section class="entry-setup" id="starterPanel"><p class="auto-entry-notice">出走馬は毎レース8〜18頭を抽選。レース名・距離はゲーム内カレンダーから選択。登録馬は得意距離±100m、または史実の出走記録がある距離から選ばれます。</p>
 <details class="manual-runner-panel" id="manualRunnerPanel" open="">
 <summary>出走する馬を選ぶ</summary>
@@ -15113,7 +15113,7 @@ function dfV30VsPrepareField(rawField,distance,going,replacing=false,officialNew
   renderPreRaceGuide(); // Reuse the ordinary newspaper, odds and betting form.
   $('preRacePanel').hidden=false;
   $('paperDetails').open=true;
-  $('dfV30VsReturn').hidden=false;
+
   $('dfV30VsReturnResult').hidden=false;
   $('resultToRaceHome').hidden=true;
   raceLineupCommitted=true;
@@ -15127,7 +15127,7 @@ function dfV30VsPrepareField(rawField,distance,going,replacing=false,officialNew
  }catch(err){
   console.error('VS共通レースの準備エラー',err);
    dfV30VsActive=false;dfV30VsRestore=null;dfV136VsField=null;
-   $('dfV30VsReturn').hidden=true;$('dfV30VsReturnResult').hidden=true;$('resultToRaceHome').hidden=false;
+   $('dfV30VsReturnResult').hidden=true;$('resultToRaceHome').hidden=false;
   race='idle';
   try{prepareNewRace({first:true,raceCard:prev.raceCard,restoredLineup:prev});raceNo=prev.raceNo;raceLineupCommitted=prev.preRaceReady;}catch(e){console.warn('通常レースの復帰に失敗',e);}
   return {ok:false,error:'VSレースを準備できませんでした：'+String(err.message||err)};
@@ -15141,7 +15141,7 @@ function dfV30VsLeave(){
  const prev=dfV30VsRestore;
  dfV30VsActive=false;dfV30VsRestore=null;dfV136VsField=null;dfV136OpFullRoster=false;
  race='idle';resultRevealStart=null;window.df25Sfx?.stopRace?.();
- $('dfV30VsReturn').hidden=true;$('dfV30VsReturnResult').hidden=true;
+ $('dfV30VsReturnResult').hidden=true;
  $('resultToRaceHome').hidden=false;$('payoutPanel').hidden=true;
  $('postRacePanel').hidden=true;$('preRacePanel').hidden=false;
  try{
@@ -15187,7 +15187,7 @@ function dfV136VsReplaceHorse(slot,h){
 window.DFV30SharedRace=Object.freeze({start:dfV30VsPrepareField,leave:dfV30VsLeave,replace:dfV136VsReplaceHorse,
   goFarm:()=>{dfV30VsLeave();dfV2ShowBarnPageNow();},
  getStatus:()=>({active:dfV30VsActive,race,count:runners.length})});
-for(const id of ['dfV30VsReturn','dfV30VsReturnResult']){
+for(const id of ['dfV30VsReturnResult']){
  $(id)?.addEventListener('click',()=>window.DFV28VS?.returnToSelection?.());
 }
 
@@ -23500,8 +23500,7 @@ body:has(#derbyOpening:not([hidden])) #dfV25SfxPanel{display:none}
 </section>
 <style id="df-v30-shared-race-ui">
 /* VS rides on the normal #viewport, #order, .announce, and .control-strip. */
-#dfV30VsReturn[hidden],#dfV30VsReturnResult[hidden]{display:none!important}
-#dfV30VsReturn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(#ffe5a8,#c59a4d)!important;color:#292010!important;border:2px solid #ebca80!important;font-weight:950!important;min-height:48px;padding:9px 13px}
+#dfV30VsReturnResult[hidden]{display:none!important}
 #dfV30VsReturnResult{display:block;max-width:560px;width:100%;margin:14px auto 8px;min-height:54px;border:2px solid #f1d18b;border-radius:13px;background:linear-gradient(#ffe6aa,#bd914b);font-size:17px;font-weight:950;color:#282018}
 body[data-game-screen="results"] #resultToRaceHome[hidden]{display:none!important}
 </style>
@@ -24130,6 +24129,7 @@ body[data-game-screen="race-view"] #viewport #df108RaceTracker .df109-distance-m
  const update=()=>{
   raf=0;
   if(document.body?.dataset.gameScreen!=='race-view')return;
+  return; // V16: flex layout sizes the viewport directly.
   const vp=document.getElementById('viewport');
   const controls=document.querySelector('.shell > .control-strip');
   if(!vp||!controls)return;
@@ -24324,3 +24324,35 @@ window.DF38AwardUI=Object.freeze({enqueue(horse,awards){for(const x of awards||[
 </style>
 
 
+
+<style id="df-v16-prediction-fullscreen">
+html:has(body[data-game-screen="race-view"]){overflow:hidden!important;margin:0!important;padding:0!important;}
+body[data-game-screen="race-view"]{overflow:hidden!important;margin:0!important;padding:0!important;width:100%!important;height:100dvh!important;}
+body[data-game-screen="race-view"] main.app{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+body[data-game-screen="race-view"] main.app>.shell{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;}
+body[data-game-screen="race-view"] main.app>.shell>#viewport{flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;}
+body[data-game-screen="race-view"] main.app>.shell>.control-strip{flex:0 0 auto!important;width:100%!important;margin:0!important;}
+body[data-game-screen="race-view"] main.app>.shell>.announce{display:none!important;}
+</style>
+<script id="df-v16-prediction-fullscreen-script">
+(function(){
+ let requested=false;
+ function enter(e){
+  const button=e.target.closest?.('#newspaperRaceStart,#dfOfficialSavedReplay,#dfOfficialReplayAgain,#start');
+  if(!button||button.disabled||!e.isTrusted)return;
+  try{const target=window.frameElement||document.documentElement;
+   const request=target.requestFullscreen||target.webkitRequestFullscreen;
+   if(request){requested=true;Promise.resolve(request.call(target)).catch(()=>{requested=false;});}
+  }catch(_){requested=false;}
+ }
+ document.addEventListener('click',enter,true);
+ new MutationObserver(()=>{
+  if(document.body.dataset.gameScreen!=='results'||!requested)return;
+  requested=false;
+  try{const doc=window.frameElement?window.parent.document:document;
+   const exit=doc.exitFullscreen||doc.webkitExitFullscreen;
+   if((doc.fullscreenElement||doc.webkitFullscreenElement)&&exit)Promise.resolve(exit.call(doc)).catch(()=>{});
+  }catch(_){}
+ }).observe(document.body,{attributes:true,attributeFilter:['data-game-screen']});
+})();
+</script>
