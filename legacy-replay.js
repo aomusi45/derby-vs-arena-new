@@ -210,7 +210,33 @@ window.DFOfficialViewerBridge=Object.freeze({
       await waitEngine(w,serial);if(serial!==state.watchSerial)return;
       w.DFOfficialViewerBridge.prepare(record);
       installResultHomeLink(w);
-      // A live viewer uses the public race clock. An archive viewer starts its own 30s newspaper.
+      if(mode==='archive'){
+        const button=w.document.getElementById('newspaperRaceStart');
+        if(!button)throw Error('レース開始ボタンが見つかりません。');
+        button.disabled=false;
+        button.style.setProperty('display','inline-block','important');
+        button.addEventListener('click',event=>{
+          event.preventDefault();event.stopImmediatePropagation();
+          if(serial!==state.watchSerial||button.disabled)return;
+          button.disabled=true;
+          document.body.classList.add('dbf-v15-race-full');
+          try{const request=frame.requestFullscreen||frame.webkitRequestFullscreen;if(request)Promise.resolve(request.call(frame)).catch(()=>{});}catch(_){}
+          try{w.DFOfficialViewerBridge.playAt(0);$('vs-watchroom-state').textContent='保存済みの同一レース映像を再生しています（再計算なし）。';}
+          catch(e){document.body.classList.remove('dbf-v15-race-full');displayWatchError(String(e.message||e));}
+        },true);
+        const observer=new w.MutationObserver(()=>{
+          if(w.document.body.dataset.gameScreen==='results'){
+            document.body.classList.remove('dbf-v15-race-full');
+            if(document.fullscreenElement===frame)document.exitFullscreen().catch(()=>{});
+            observer.disconnect();
+          }
+        });
+        observer.observe(w.document.body,{attributes:true,attributeFilter:['data-game-screen']});
+        frame.hidden=false;$('vs-watchroom-loading').hidden=true;
+        $('vs-watchroom-state').textContent='競馬新聞を確認し、「レース開始」を押してください。';
+        return;
+      }
+      // Live clock is retained for the internal live path.
       const started=mode==='live'?slotStartMs(meta):Date.now();
       const beginVideo=()=>{
         const offset=mode==='live'?Math.max(0,Date.now()-started-PAPER_MS):0;
@@ -248,7 +274,7 @@ window.DFOfficialViewerBridge=Object.freeze({
     startWatch(record,meta,mode);
   }
   function leaveWatch(){
-    ++state.watchSerial;state.watchMode='';state.archiveMeta=null;
+    document.body.classList.remove('dbf-v15-race-full');++state.watchSerial;state.watchMode='';state.archiveMeta=null;
     const frame=$('vs-watchroom-frame');frame.hidden=true;frame.removeAttribute('srcdoc');
     $('vs-watchroom').hidden=true;document.body.classList.remove('vs-watch-view');
     const url=new URL(location.href);url.searchParams.delete('watch');history.replaceState(null,'',url);

@@ -15070,7 +15070,7 @@ const dfOfficialVSProduction = (() => {
     paperButton=document.createElement('button');
     paperButton.id='dfOfficialSavedReplay';
     paperButton.type='button';
-    paperButton.textContent='▶ 保存済みの競馬新聞・レースを再生';
+    paperButton.textContent='▶ レーススタート';
     paperButton.disabled=true;
     paperButton.style.cssText='padding:12px 18px;border:0;border-radius:8px;background:#e4c377;color:#15231c;font-size:16px;font-weight:900;cursor:pointer';
     box.append(statusNode,paperButton);
@@ -15107,7 +15107,7 @@ const dfOfficialVSProduction = (() => {
     if(previous?.status==='complete' && previous.newspaper){
       stored=previous;
       dfOfficialVSPlayback.prepare(previous);
-      show('保存済みレースがあります。再生すると競馬新聞を30秒表示します。');
+      show('保存済みレースがあります。レーススタートを押してください。');
       displayButtons(true);
       return;
     }
@@ -15157,18 +15157,6 @@ const dfOfficialVSProduction = (() => {
       dfOfficialVSSnapshotRestore(record.newspaper);
       $('newspaperRaceStart').disabled=true;
       dfV2SetGameScreenNow('newspaper');
-      const began=performance.now();
-      // Countdown is monotonic, not 30 independent 1-second timer callbacks.
-      await new Promise((resolve,reject)=>{
-        const check=()=>{
-          if(ticket!==generation){reject(Error('再生が中断されました。'));return;}
-          const remain=Math.max(0,Math.ceil((30000-(performance.now()-began))/1000));
-          show(`保存した競馬新聞を表示中：あと${remain}秒でレース自動再生`);
-          if(performance.now()-began>=30000){resolve();return;}
-          setTimeout(check,Math.min(250,Math.max(1,30000-(performance.now()-began))));
-        };
-        check();
-      });
       if(!dfOfficialVSPlayback.isPrepared()||race!=='idle')throw Error('レースの再生準備が解除されました。');
       dfV2SetGameScreenNow('race-view');
       if(document.body.dataset.gameScreen!=='race-view')throw Error('レース画面へ切り替えられませんでした。');

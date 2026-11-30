@@ -2211,7 +2211,13 @@ body[data-game-screen="race-view"] .shell > .control-strip #dfNormalFinishButton
 .dfns-photo-name.dfns-unknown{color:#777;font-weight:500}
 </style><style>.df57-parent{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:5px 0}.df57-parent .df39-breeder-emblems img{width:24px;height:24px;object-fit:contain}.df57-honor-effects{margin-top:8px}.df57-honor-effects .df39-pair-label{display:inline-block;margin:4px}</style><style id="dfOfficialVSNewspaperBootStyle">#dfV42Welcome,#derbyOpening{display:none!important}
 body.df-official-local-production #newspaperRaceStart,
-body.df-official-local-production #df170RaceWarning{display:none!important}</style><style id="dbf-prediction-v3-viewport">html,body{margin:0!important;max-width:100vw!important;overflow:hidden!important}body.df-official-local-production{height:100dvh!important;overflow:hidden!important}body.df-official-local-production #preRacePanel{max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body.df-official-local-production #postRacePanel{max-height:100dvh;overflow:hidden!important}body.df-official-local-production #dfOfficialProductionControls{margin:2px 0!important;padding:4px!important}body.df-official-local-production #dfOfficialProductionStatus{font-size:12px!important;margin:0 0 3px!important}</style><style>body:not([data-game-screen="race-view"]) #dbfPredictionReturnPaper{display:none!important}</style></head><body class="boot-farm">
+body.df-official-local-production #df170RaceWarning{display:none!important}</style><style id="dbf-prediction-v3-viewport">html,body{margin:0!important;max-width:100vw!important;overflow:hidden!important}body.df-official-local-production{height:100dvh!important;overflow:hidden!important}body.df-official-local-production #preRacePanel{max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body.df-official-local-production #postRacePanel{max-height:100dvh;overflow:hidden!important}body.df-official-local-production #dfOfficialProductionControls{margin:2px 0!important;padding:4px!important}body.df-official-local-production #dfOfficialProductionStatus{font-size:12px!important;margin:0 0 3px!important}</style><style>body:not([data-game-screen="race-view"]) #dbfPredictionReturnPaper{display:none!important}</style><style id="dbf-v15-full-race">
+body[data-game-screen="race-view"]{margin:0!important;overflow:hidden!important;height:100dvh!important}
+body[data-game-screen="race-view"] .app{height:100dvh!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body[data-game-screen="race-view"] .shell{flex:1 1 0!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border-radius:0!important}
+body[data-game-screen="race-view"] .shell>#viewport{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important}
+body[data-game-screen="race-view"] .shell>:not(#viewport){flex-shrink:0!important}
+</style></head><body class="boot-farm">
 <section aria-label="ダービーファンタジーへようこそ" aria-modal="true" id="dfV42Welcome" class="is-visible is-ready" role="dialog" tabindex="0">
 <div class="df-v42-welcome-content">
 <h1>ダービーファンタジーへようこそ</h1>
@@ -15215,7 +15221,13 @@ const dfOfficialVSProduction = (() => {
     paperButton.style.cssText='padding:12px 18px;border:0;border-radius:8px;background:#e4c377;color:#15231c;font-size:16px;font-weight:900;cursor:pointer';
     box.append(statusNode,paperButton);
     newspaper.insertBefore(box,newspaper.firstChild);
-    paperButton.addEventListener('click',()=>replay().catch(error=>{countingDown=false;displayButtons(!!stored);show('再生失敗：'+String(error.message||error));}));
+    paperButton.addEventListener('click',()=>{
+      try{const frame=window.frameElement;const target=frame||document.documentElement;const request=target.requestFullscreen||target.webkitRequestFullscreen;if(request)Promise.resolve(request.call(target)).catch(()=>{});}catch(_){}
+      replay().catch(error=>{countingDown=false;displayButtons(!!stored);show('再生失敗：'+String(error.message||error));});
+    });
+    new MutationObserver(()=>{if(document.body.dataset.gameScreen==='results'){
+      try{const doc=window.parent.document;if(doc.fullscreenElement===window.frameElement||doc===document&&doc.fullscreenElement)doc.exitFullscreen().catch(()=>{});}catch(_){}
+    }}).observe(document.body,{attributes:true,attributeFilter:['data-game-screen']});
     const results=$('postRacePanel');
     if(results){
       resultsButton=document.createElement('button');resultsButton.type='button';
@@ -15247,7 +15259,7 @@ const dfOfficialVSProduction = (() => {
     if(false && previous?.status==='complete' && previous.newspaper){
       stored=previous;
       dfOfficialVSPlayback.prepare(previous);
-      show('保存済みレースがあります。再生すると競馬新聞を30秒表示します。');
+      show('保存済みレースがあります。レーススタートを押してください。');
       displayButtons(true);
       return;
     }
