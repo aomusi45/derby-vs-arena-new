@@ -461,6 +461,58 @@
       ]
     },
     {
+      "horseName": "テンノハジメ",
+      "ownerName": "管理人あおむし",
+      "prizeYen": 1600000000,
+      "starts": 4,
+      "raceResults": [
+        {
+          "slot": 1995604,
+          "raceName": "ジャパンカップ",
+          "place": 1,
+          "prizeYen": 500000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "ディープインパルス",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "3/4馬身"
+        },
+        {
+          "slot": 1995605,
+          "raceName": "有馬記念",
+          "place": 1,
+          "prizeYen": 500000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "ディープインパルス",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "6馬身"
+        },
+        {
+          "slot": 1995631,
+          "raceName": "日本ダービー",
+          "place": 1,
+          "prizeYen": 300000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "ナリタブライワン",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "大差"
+        },
+        {
+          "slot": 1995633,
+          "raceName": "宝塚記念",
+          "place": 1,
+          "prizeYen": 300000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "アーモンドアイス",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "大差"
+        }
+      ]
+    },
+    {
       "horseName": "テイエムオペラオン",
       "ownerName": "",
       "prizeYen": 1490000000,
@@ -913,47 +965,6 @@
           "firstOwnerName": "",
           "secondOwnerName": "",
           "firstSecondMargin": "3 1/4馬身"
-        }
-      ]
-    },
-    {
-      "horseName": "テンノハジメ",
-      "ownerName": "管理人あおむし",
-      "prizeYen": 1300000000,
-      "starts": 3,
-      "raceResults": [
-        {
-          "slot": 1995604,
-          "raceName": "ジャパンカップ",
-          "place": 1,
-          "prizeYen": 500000000,
-          "firstHorseName": "テンノハジメ",
-          "secondHorseName": "ディープインパルス",
-          "firstOwnerName": "管理人あおむし",
-          "secondOwnerName": "",
-          "firstSecondMargin": "3/4馬身"
-        },
-        {
-          "slot": 1995605,
-          "raceName": "有馬記念",
-          "place": 1,
-          "prizeYen": 500000000,
-          "firstHorseName": "テンノハジメ",
-          "secondHorseName": "ディープインパルス",
-          "firstOwnerName": "管理人あおむし",
-          "secondOwnerName": "",
-          "firstSecondMargin": "6馬身"
-        },
-        {
-          "slot": 1995631,
-          "raceName": "日本ダービー",
-          "place": 1,
-          "prizeYen": 300000000,
-          "firstHorseName": "テンノハジメ",
-          "secondHorseName": "ナリタブライワン",
-          "firstOwnerName": "管理人あおむし",
-          "secondOwnerName": "",
-          "firstSecondMargin": "大差"
         }
       ]
     },
@@ -2113,21 +2124,21 @@
     },
     {
       "rank": 3,
+      "horseName": "テンノハジメ",
+      "ownerName": "管理人あおむし",
+      "prizeYen": 1600000000
+    },
+    {
+      "rank": 4,
       "horseName": "テイエムオペラオン",
       "ownerName": "",
       "prizeYen": 1490000000
     },
     {
-      "rank": 4,
+      "rank": 5,
       "horseName": "シンボリルドルフィ",
       "ownerName": "",
       "prizeYen": 1488000000
-    },
-    {
-      "rank": 5,
-      "horseName": "テンノハジメ",
-      "ownerName": "管理人あおむし",
-      "prizeYen": 1300000000
     },
     {
       "rank": 6,
@@ -2305,6 +2316,19 @@
     }
   ],
   "raceResults": [
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "テンノハジメ",
+      "slot": 1995633,
+      "raceName": "宝塚記念",
+      "place": 1,
+      "prizeYen": 300000000,
+      "firstHorseName": "テンノハジメ",
+      "secondHorseName": "アーモンドアイス",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "大差"
+    },
     {
       "ownerName": "管理人あおむし",
       "horseName": "テンノハジメ",
@@ -2821,7 +2845,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 1405000000
+      "prizeYen": 1705000000
     }
   ]
 }
