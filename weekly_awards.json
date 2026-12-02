@@ -235,8 +235,8 @@
     {
       "horseName": "テンノハジメ",
       "ownerName": "管理人あおむし",
-      "prizeYen": 3790000000,
-      "starts": 12,
+      "prizeYen": 3920000000,
+      "starts": 13,
       "raceResults": [
         {
           "slot": 1995604,
@@ -366,6 +366,17 @@
           "prizeYen": 180000000,
           "firstHorseName": "テンノハジメ",
           "secondHorseName": "アーモンドアイス",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "大差"
+        },
+        {
+          "slot": 1995772,
+          "raceName": "NHKマイルカップ",
+          "place": 1,
+          "prizeYen": 130000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "グランアレグリラ",
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "大差"
@@ -2208,7 +2219,7 @@
       "rank": 2,
       "horseName": "テンノハジメ",
       "ownerName": "管理人あおむし",
-      "prizeYen": 3790000000
+      "prizeYen": 3920000000
     },
     {
       "rank": 3,
@@ -2410,6 +2421,19 @@
     }
   ],
   "raceResults": [
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "テンノハジメ",
+      "slot": 1995772,
+      "raceName": "NHKマイルカップ",
+      "place": 1,
+      "prizeYen": 130000000,
+      "firstHorseName": "テンノハジメ",
+      "secondHorseName": "グランアレグリラ",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "大差"
+    },
     {
       "ownerName": "管理人あおむし",
       "horseName": "テンノハジメ",
@@ -3043,7 +3067,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 3895000000
+      "prizeYen": 4025000000
     }
   ]
 }
