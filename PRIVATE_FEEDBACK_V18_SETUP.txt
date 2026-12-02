@@ -1,0 +1,6 @@
+V18 管理人専用掲示板 設定手順（未稼働）
+1. Firebase Consoleで既存Firestoreルールを保存し、private-feedback-rules.fragment.txtを既存documents match内へ追加。既存の広範なallowが新コレクションにも適用されないことを確認（FirestoreはOR評価）。
+2. 信頼できるAdmin SDK環境から管理人の確認済みUIDにdbfFeedbackAdmin:trueのカスタムクレームを追加（既存クレームを保持）。一般ユーザーには付与しない。Google認証の許可ドメインも確認。
+3. Emulatorまたはルールテストで匿名・一般ログインのget/list/update/delete拒否、正しいcreate許可、管理人のread/update/delete許可、不正create拒否を確認。公開掲示板の回帰も確認。
+4. 確認後のみprivate-feedback-v18.jsのenabled=falseをtrueに変更して公開。匿名投稿のためスパム・課金対策（App Check等）を検討し、必要なら受付を停止する。管理画面は直近100件表示。
+既存Cloudflare Workerは変更しない。既存ルール未取得のためこの断片をそのまま全置換してはならない。

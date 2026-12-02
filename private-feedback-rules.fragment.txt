@@ -1,0 +1,12 @@
+// Merge inside existing match /databases/{database}/documents; do not replace existing rules.
+match /privateManagerFeedbackV18/{id} {
+  function manager() { return request.auth != null && request.auth.token.dbfFeedbackAdmin == true; }
+  allow create: if request.resource.data.keys().hasAll(['owner','kind','message','createdAt','read'])
+    && request.resource.data.keys().hasOnly(['owner','kind','message','createdAt','read'])
+    && request.resource.data.owner is string && request.resource.data.owner.size() <= 80
+    && request.resource.data.kind in ['ご意見・ご要望','イベント・大会開催','不具合報告','その他']
+    && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+    && request.resource.data.createdAt == request.time && request.resource.data.read == false;
+  allow read, delete: if manager();
+  allow update: if manager() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read is bool;
+}
