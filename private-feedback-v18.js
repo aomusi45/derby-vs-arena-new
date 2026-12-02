@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const enabled=false; // Enable only after deploying and testing Firestore rules.
+const enabled=true; // Enable only after deploying and testing Firestore rules.
 const $=id=>document.getElementById(id), form=$('private-feedback-form'), status=$('private-feedback-status'), list=$('private-feedback-list'), login=$('private-feedback-login'), logout=$('private-feedback-logout'), refresh=$('private-feedback-refresh'), send=form.querySelector('button');
 if(!enabled)return;
 let auth, sdk, db, col, admin=false, generation=0;
