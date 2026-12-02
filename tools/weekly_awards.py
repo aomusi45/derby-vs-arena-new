@@ -389,7 +389,47 @@ def lifetime_owner_board(token):
         sorted(totals.items(),key=lambda x:(-x[1],x[0])),1)][:70]
 
 
-def commit_race(token,meta,receipts=None):
+RESET_PATH='vs_ranking_reset_meta/v21'
+
+
+def reset_cutoff(token):
+    marker=doc_get(token,RESET_PATH)
+    if not marker or not marker['fields'].get('done',{}).get('booleanValue'):
+        raise RuntimeError('V21 ranking reset not completed')
+    return int(marker['fields']['cutoffSlot']['integerValue'])
+
+
+def initialize_v21_reset(token,records):
+    # Serialized by the existing workflow concurrency group. Resume safely
+    # after a partial deletion; no race recording occurs until done.
+    initialize_lifetime_owners(token)
+    marker=doc_get(token,RESET_PATH)
+    if marker and marker['fields'].get('done',{}).get('booleanValue'):return
+    if not marker:
+        cutoff=max([int(datetime.now(timezone.utc).timestamp()*1000)//SLOT_MS]+[r['slot']+1 for r in records if r.get('intervalMinutes')==15])
+        commit(token,[{'update':{'name':BASE+'/'+RESET_PATH,'fields':fields({'cutoffSlot':cutoff,'done':False})},'currentDocument':{'exists':False}}])
+    else:
+        cutoff=int(marker['fields']['cutoffSlot']['integerValue'])
+    targets=[]
+    page=None
+    while True:
+        qs={'pageSize':'500','showMissing':'true'}
+        if page:qs['pageToken']=page
+        data=request(token,quote(BASE+'/vs_weekly_horses',safe='/()')+'?'+urlencode(qs))
+        for parent in data.get('documents',[]):
+            week=parent['name'].rsplit('/',1)[-1]
+            targets.extend(list_docs(token,'vs_weekly_horses/'+week+'/horses'))
+        page=data.get('nextPageToken')
+        if not page:break
+    for collection in ('vs_weekly_awards','vs_weekly_award_index','vs_com_career','vs_champion_horse_archives'):
+        targets.extend(list_docs(token,collection))
+    for i in range(0,len(targets),300):
+        commit(token,[{'delete':d['name']} for d in targets[i:i+300]])
+    commit(token,[{'update':{'name':BASE+'/'+RESET_PATH,'fields':fields({'cutoffSlot':cutoff,'done':True})}}])
+    print('V21 ranking reset complete; cutoff slot:',cutoff,flush=True)
+
+
+def commit_race(token,meta,receipts=None,cutoff=0):
     rows=race_rows(meta)
     if not rows:return False
     slot=meta['slot']
@@ -411,6 +451,7 @@ def commit_race(token,meta,receipts=None):
     if prior:
         if prior['fields'].get('digest',{}).get('stringValue')!=digest:
             raise RuntimeError('同じ開催枠の賞金記録が変更されました。再加算を中止します')
+        if slot<cutoff:return False
         # Backfill legacy receipts ONCE, without ever crediting prize/starts
         # again. The marker prevents repetitive writes on every 15-minute run.
         if prior['fields'].get('historyVersion',{}).get('integerValue')=='1':
@@ -430,7 +471,7 @@ def commit_race(token,meta,receipts=None):
         return False
     writes=[{'update':{'name':BASE+'/'+receipt_path,'fields':fields({
         'slot':slot,'weekStart':week,'digest':digest,'historyVersion':1})},'currentDocument':{'exists':False}}]
-    for row in rows:
+    for row in (rows if slot>=cutoff else []):
         path=f'vs_weekly_horses/{week}/horses/{row["rankingId"]}'
         if row['isCom']:
             # The previous implementation always incremented prizeYen here,
@@ -684,12 +725,13 @@ def main():
     token=registered_horses._access_token(secret)
     raw=json.loads((ROOT/'race_playlist.json').read_text(encoding='utf-8'))
     if raw.get('version')!=2:raise ValueError('開催一覧が不正です')
-    initialize_lifetime_owners(token)
+    initialize_v21_reset(token,raw['records'])
+    cutoff=reset_cutoff(token)
     count=0
     records=sorted(raw['records'],key=lambda x:x['slot'])
     receipts=load_race_receipts(token,records)
     for meta in records:
-        if commit_race(token,meta,receipts):count+=1
+        if commit_race(token,meta,receipts,cutoff):count+=1
     now=datetime.now(timezone.utc)
     repair_first_champion(token)
     award_previous(token,week_start(now),now)

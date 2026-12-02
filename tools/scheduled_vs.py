@@ -136,11 +136,12 @@ def build_game(card: dict) -> str:
         if(age<debut||age>last||age>8)return null;
         return age;
       };
+      const blocked=new Set(window.__dfV21BlockedCom||[]);
       const candidates=[];
       for(const h of HORSE_DB){
         if(h.overallRank!=='S'&&h.overallRank!=='SS')continue;
         if(h.surface!==card.surface||(card.female&&h.sex!=='牝'))continue;
-        if(usedNames.has(h.name))continue;
+        if(usedNames.has(h.name)||blocked.has(h.name))continue;
         const age=officialAge(h);
         if(age===null)continue;
         // Original historical shortest/longest starts, each with the normal
@@ -207,7 +208,7 @@ class ThreadedServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     daemon_threads = True
 
 
-async def record_in_browser(card: dict, entrants: list[dict] | None = None) -> dict:
+async def record_in_browser(card: dict, entrants: list[dict] | None = None, blocked_com: list[str] | None = None) -> dict:
     from playwright.async_api import async_playwright
 
     html = build_game(card)
@@ -236,6 +237,7 @@ async def record_in_browser(card: dict, entrants: list[dict] | None = None) -> d
                     # module initializes. None/[] preserves existing COM fields.
                     await context.add_init_script(script='window.__dfOfficialEntries='+
                         json.dumps(entrants or [],ensure_ascii=False,separators=(',',':'))+';')
+                    await context.add_init_script(script='window.__dfV21BlockedCom='+json.dumps(blocked_com or [],ensure_ascii=False)+';')
                     page = await context.new_page()
                     errors = []
                     page.on('pageerror', lambda e: errors.append(str(e)[:250]))
@@ -542,6 +544,35 @@ def pending_record_slots(now_ms: int, catalog: dict, records: list[dict]) -> lis
     return pending
 
 
+RESTRICTED_COM_RACES={'ジャパンカップ','宝塚記念','有馬記念','日本ダービー','天皇賞（春）','天皇賞（秋）'}
+
+
+def blocked_com_names(card,existing,careers,cutoff,slot):
+    from weekly_awards import read_history,make_id
+    if card['name'] not in RESTRICTED_COM_RACES:return []
+    state={}
+    for doc in careers:
+        f=doc['fields']; identity=doc['name'].rsplit('/',1)[-1]
+        state[identity]=[f['horseName']['stringValue'],int(f.get('lastSlot',{}).get('integerValue','0')),
+                         int(f.get('count',{}).get('integerValue','0')),
+                         {r['raceName'] for r in read_history(f.get('cycleRaceResults'))}]
+    # Include recorded but not yet credited races (including upcoming slots).
+    # For historical backfill, conservatively retain pending names across boundaries.
+    backfill=any(m.get("intervalMinutes")==15 and m["slot"]>slot for m in existing)
+    for meta in sorted(existing,key=lambda r:r['slot']):
+        if meta.get('intervalMinutes')!=15 or meta['slot']<cutoff:continue
+        for row in meta.get('results',[]):
+            identity=make_id(row)
+            if not identity.startswith('c_'):continue
+            item=state.setdefault(identity,[row['name'],0,0,set()])
+            if meta['slot']<=item[1]:continue
+            item[3].add(meta['name'])
+            item[2]+=1
+            if item[2]==20 and not backfill:
+                item[2]=0;item[3].clear()
+    return sorted({item[0] for item in state.values() if card['name'] in item[3]})
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--slot', type=int, help='test/manual exact epoch 15-minute slot')
@@ -577,6 +608,12 @@ async def main() -> None:
                   repr(error),flush=True)
     else:
         print('VS registration: secret missing; aggregate count unavailable.',flush=True)
+    from weekly_awards import initialize_v21_reset,reset_cutoff,list_docs
+    secret=os.getenv('FIREBASE_SERVICE_ACCOUNT_JSON','').strip()
+    if not secret:raise RuntimeError('V21 COM restriction requires Firebase credentials')
+    token=registered_horses._access_token(secret)
+    initialize_v21_reset(token,json.loads((ROOT/'race_playlist.json').read_text(encoding='utf-8'))['records'])
+    cutoff=reset_cutoff(token)
     if not slots:
         print('Current race already recorded; checking 24-hour retention.', flush=True)
         print('Remaining records:', publish_record(None,None,scheduled_slot(now_ms),now_ms,
@@ -592,11 +629,12 @@ async def main() -> None:
             usage=horse_appearance_ledger.load_usage() if registered else {}
             entrants = registered_horses.choose(registered or [],card,slot,existing,usage)
             print('Registered entrants for',card['name'],':',len(entrants),flush=True)
+            blocked=blocked_com_names(card,existing,list_docs(token,'vs_com_career'),cutoff,slot)
             if args.record_file:
                 record = json.loads(args.record_file.read_text(encoding='utf-8'))
             else:
                 try:
-                    record = await record_in_browser(card,entrants)
+                    record = await record_in_browser(card,entrants,blocked)
                 except Exception:
                     if not entrants:
                         raise
@@ -605,7 +643,7 @@ async def main() -> None:
                     import traceback
                     traceback.print_exc()
                     print('WARNING: registered roster failed; retrying established COM field.',flush=True)
-                    record = await record_in_browser(card,[])
+                    record = await record_in_browser(card,[],blocked)
             if record.get('registrations') and registered_at_ms is not None:
                 record['registrationSnapshotMs'] = registered_at_ms
             print('Recording finished:',record.get('durationMs'),'ms',len(record.get('results',[])),'horses', flush=True)
