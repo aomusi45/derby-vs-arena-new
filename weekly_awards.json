@@ -7,8 +7,8 @@
     {
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 960000000,
-      "starts": 4,
+      "prizeYen": 1160000000,
+      "starts": 5,
       "raceResults": [
         {
           "slot": 1995812,
@@ -53,6 +53,17 @@
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "7 1/4馬身"
+        },
+        {
+          "slot": 1995820,
+          "raceName": "ジャパンカップ",
+          "place": 2,
+          "prizeYen": 200000000,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "オスゼットー",
+          "firstOwnerName": "",
+          "secondOwnerName": "管理人あおむし",
+          "firstSecondMargin": "クビ"
         }
       ]
     }
@@ -62,10 +73,23 @@
       "rank": 1,
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 960000000
+      "prizeYen": 1160000000
     }
   ],
   "raceResults": [
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "オスゼットー",
+      "slot": 1995820,
+      "raceName": "ジャパンカップ",
+      "place": 2,
+      "prizeYen": 200000000,
+      "firstHorseName": "ディープインパルス",
+      "secondHorseName": "オスゼットー",
+      "firstOwnerName": "",
+      "secondOwnerName": "管理人あおむし",
+      "firstSecondMargin": "クビ"
+    },
     {
       "ownerName": "管理人あおむし",
       "horseName": "オスゼットー",
@@ -124,7 +148,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 6645000000
+      "prizeYen": 6845000000
     }
   ]
 }
