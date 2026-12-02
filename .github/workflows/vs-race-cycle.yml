@@ -18,6 +18,7 @@ on:
       - 'owner-ranking.js'
       - 'lifetime-owner-ranking.js'
       - 'firebase-config.js'
+      - 'private-feedback-v18.js'
       - 'tools/registered_horses.py'
       - 'tools/consume_vs_entries.py'
       - 'tools/horse_appearance_ledger.py'
@@ -121,7 +122,7 @@ jobs:
           cp visitor-counter.js public_site/
           cp g1-prediction.html g1-prediction-engine.html g1-prediction.json g1-prediction-races.json public_site/
           for file in g1-prediction-*.json; do [ -f "$file" ] && cp "$file" public_site/; done
-          cp feedback-board.js public_site/
+          cp feedback-board.js private-feedback-v18.js public_site/
           # Publish Google Search Console verification and XML sitemap without changing the arena build.
           if [ -f sitemap.xml ]; then cp sitemap.xml public_site/; fi
           for file in google*.html; do
