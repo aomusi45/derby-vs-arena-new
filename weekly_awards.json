@@ -235,8 +235,8 @@
     {
       "horseName": "テンノハジメ",
       "ownerName": "管理人あおむし",
-      "prizeYen": 5400000000,
-      "starts": 19,
+      "prizeYen": 5580000000,
+      "starts": 20,
       "raceResults": [
         {
           "slot": 1995604,
@@ -443,6 +443,17 @@
           "prizeYen": 200000000,
           "firstHorseName": "テンノハジメ",
           "secondHorseName": "ディープインパルス",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "大差"
+        },
+        {
+          "slot": 1995801,
+          "raceName": "マイルチャンピオンシップ",
+          "place": 1,
+          "prizeYen": 180000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "ダイワメジャック",
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "大差"
@@ -2285,7 +2296,7 @@
       "rank": 2,
       "horseName": "テンノハジメ",
       "ownerName": "管理人あおむし",
-      "prizeYen": 5400000000
+      "prizeYen": 5580000000
     },
     {
       "rank": 3,
@@ -2487,6 +2498,19 @@
     }
   ],
   "raceResults": [
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "テンノハジメ",
+      "slot": 1995801,
+      "raceName": "マイルチャンピオンシップ",
+      "place": 1,
+      "prizeYen": 180000000,
+      "firstHorseName": "テンノハジメ",
+      "secondHorseName": "ダイワメジャック",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "大差"
+    },
     {
       "ownerName": "管理人あおむし",
       "horseName": "テンノハジメ",
@@ -3211,7 +3235,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 5505000000
+      "prizeYen": 5685000000
     }
   ]
 }
