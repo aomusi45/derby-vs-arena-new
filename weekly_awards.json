@@ -235,8 +235,8 @@
     {
       "horseName": "テンノハジメ",
       "ownerName": "管理人あおむし",
-      "prizeYen": 4700000000,
-      "starts": 16,
+      "prizeYen": 5000000000,
+      "starts": 17,
       "raceResults": [
         {
           "slot": 1995604,
@@ -413,6 +413,17 @@
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "1馬身"
+        },
+        {
+          "slot": 1995781,
+          "raceName": "天皇賞（秋）",
+          "place": 1,
+          "prizeYen": 300000000,
+          "firstHorseName": "テンノハジメ",
+          "secondHorseName": "アーモンドアイス",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "大差"
         }
       ]
     },
@@ -2252,7 +2263,7 @@
       "rank": 2,
       "horseName": "テンノハジメ",
       "ownerName": "管理人あおむし",
-      "prizeYen": 4700000000
+      "prizeYen": 5000000000
     },
     {
       "rank": 3,
@@ -2454,6 +2465,19 @@
     }
   ],
   "raceResults": [
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "テンノハジメ",
+      "slot": 1995781,
+      "raceName": "天皇賞（秋）",
+      "place": 1,
+      "prizeYen": 300000000,
+      "firstHorseName": "テンノハジメ",
+      "secondHorseName": "アーモンドアイス",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "大差"
+    },
     {
       "ownerName": "管理人あおむし",
       "horseName": "テンノハジメ",
@@ -3139,7 +3163,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 4805000000
+      "prizeYen": 5105000000
     }
   ]
 }
