@@ -7,8 +7,8 @@
     {
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 780000000,
-      "starts": 3,
+      "prizeYen": 960000000,
+      "starts": 4,
       "raceResults": [
         {
           "slot": 1995812,
@@ -42,6 +42,17 @@
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "3 3/4馬身"
+        },
+        {
+          "slot": 1995819,
+          "raceName": "マイルチャンピオンシップ",
+          "place": 1,
+          "prizeYen": 180000000,
+          "firstHorseName": "オスゼットー",
+          "secondHorseName": "ウオッカナ",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "7 1/4馬身"
         }
       ]
     }
@@ -51,10 +62,23 @@
       "rank": 1,
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 780000000
+      "prizeYen": 960000000
     }
   ],
   "raceResults": [
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "オスゼットー",
+      "slot": 1995819,
+      "raceName": "マイルチャンピオンシップ",
+      "place": 1,
+      "prizeYen": 180000000,
+      "firstHorseName": "オスゼットー",
+      "secondHorseName": "ウオッカナ",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "7 1/4馬身"
+    },
     {
       "ownerName": "管理人あおむし",
       "horseName": "オスゼットー",
@@ -100,7 +124,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 6465000000
+      "prizeYen": 6645000000
     }
   ]
 }
