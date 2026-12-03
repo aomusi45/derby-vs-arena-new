@@ -12309,13 +12309,53 @@
           "age": 3
         }
       ]
+    },
+    {
+      "registrations": [],
+      "horseTokens": [],
+      "horseKeys": [],
+      "registrationSnapshotMs": 0,
+      "slot": 1995861,
+      "intervalMinutes": 15,
+      "file": "races/1995861.json.gz",
+      "raceId": "dfvs-mx73i56j-mxlk3azs",
+      "name": "天皇賞（春）",
+      "venue": "京都",
+      "distance": 3200,
+      "month": 5,
+      "durationMs": 194350,
+      "firstPrizeYen": 300000000,
+      "results": [
+        {
+          "place": 1,
+          "no": 2,
+          "name": "シンボリルドルフィ",
+          "timeSeconds": 191.43435044797334,
+          "margin": "―",
+          "prizeYen": 300000000,
+          "rankingId": "c_1309b2ba92fffc3d6134b62ad5bac217",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 2,
+          "no": 1,
+          "name": "クロワデュノワール",
+          "timeSeconds": 194.34722721454753,
+          "margin": "大差",
+          "prizeYen": 120000000,
+          "rankingId": "c_e436c1ee354319197ae5aacca0a5bdba",
+          "sex": "牡",
+          "age": 4
+        }
+      ]
     }
   ],
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796273703961,
-    "nextSlot": 1995860,
+    "asOfMs": 1796274561585,
+    "nextSlot": 1995861,
     "nextCandidateCount": 0,
     "nextFinal": true
   }
