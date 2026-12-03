@@ -140,12 +140,13 @@ def request(token,url,body=None):
     if data is not None:headers['Content-Type']='application/json'
     req=Request(API+url,data=data,headers=headers,method='POST' if data is not None else 'GET')
     import time
-    for attempt in range(4):
+    retry_delays=(10,30,60,180,300,600)
+    for attempt in range(len(retry_delays)+1):
         try:
             with urlopen(req,timeout=35) as resp:return json.load(resp)
         except HTTPError as exc:
-            if exc.code!=429 or attempt==3:raise
-            delay=5*(2**attempt)
+            if exc.code!=429 or attempt==len(retry_delays):raise
+            delay=retry_delays[attempt]
             print(f"Firestore HTTP 429: retry in {delay}s",flush=True)
             time.sleep(delay)
 

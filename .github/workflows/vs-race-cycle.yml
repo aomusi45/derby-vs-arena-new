@@ -44,7 +44,7 @@ concurrency:
 jobs:
   record-and-publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 40
     steps:
       - name: Check out existing game and website
         uses: actions/checkout@v4
