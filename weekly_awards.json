@@ -463,8 +463,8 @@
     {
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 2920000000,
-      "starts": 11,
+      "prizeYen": 3420000000,
+      "starts": 12,
       "raceResults": [
         {
           "slot": 1496933,
@@ -509,6 +509,17 @@
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "4 3/4馬身"
+        },
+        {
+          "slot": 1496941,
+          "raceName": "ジャパンカップ",
+          "place": 1,
+          "prizeYen": 500000000,
+          "firstHorseName": "オスゼットー",
+          "secondHorseName": "クロノジェネシア・予備1",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "1 3/4馬身"
         },
         {
           "slot": 1995812,
@@ -2203,7 +2214,7 @@
       "rank": 3,
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 2920000000
+      "prizeYen": 3420000000
     },
     {
       "rank": 4,
@@ -2439,6 +2450,19 @@
     {
       "ownerName": "管理人あおむし",
       "horseName": "オスゼットー",
+      "slot": 1496941,
+      "raceName": "ジャパンカップ",
+      "place": 1,
+      "prizeYen": 500000000,
+      "firstHorseName": "オスゼットー",
+      "secondHorseName": "クロノジェネシア・予備1",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "1 3/4馬身"
+    },
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "オスゼットー",
       "slot": 1496940,
       "raceName": "マイルチャンピオンシップ",
       "place": 1,
@@ -2494,7 +2518,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 8605000000
+      "prizeYen": 9105000000
     }
   ]
 }
