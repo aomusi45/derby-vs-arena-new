@@ -138,10 +138,11 @@ def build_game(card: dict) -> str:
       };
       const blocked=new Set(window.__dfV21BlockedCom||[]);
       const candidates=[];
+      const reserveTemplates=[];
       for(const h of HORSE_DB){
         if(h.overallRank!=='S'&&h.overallRank!=='SS')continue;
         if(h.surface!==card.surface||(card.female&&h.sex!=='牝'))continue;
-        if(usedNames.has(h.name)||blocked.has(h.name))continue;
+        
         const age=officialAge(h);
         if(age===null)continue;
         // Original historical shortest/longest starts, each with the normal
@@ -150,17 +151,34 @@ def build_game(card: dict) -> str:
         const hi=Number.isFinite(h.coreMax)?h.coreMax+200:h.aptMax;
         if(!Number.isFinite(lo)||!Number.isFinite(hi)||
            card.distance<lo||card.distance>hi)continue;
-        candidates.push({h,age});
+        reserveTemplates.push({h,age});
+        if(!usedNames.has(h.name)&&!blocked.has(h.name))candidates.push({h,age,name:h.name});
       }
       // Uniform selection without replacement: S and SS get no extra weight.
       for(let i=candidates.length-1;i>0;i--){
         const j=Math.floor(Math.random()*(i+1));
         [candidates[i],candidates[j]]=[candidates[j],candidates[i]];
       }
-      for(const {h,age} of candidates){
+      // V24: fill shortages with separately named reserve COM horses.
+      // Each reserve has its own existing name-based career identity.
+      const reservedNames=new Set([...usedNames,...blocked,...candidates.map(x=>x.name),...HORSE_DB.map(x=>x.name)]);
+      if(field.length+candidates.length<18&&reserveTemplates.length){
+        for(let i=reserveTemplates.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [reserveTemplates[i],reserveTemplates[j]]=[reserveTemplates[j],reserveTemplates[i]];
+        }
+        for(let i=0;field.length+candidates.length<18;i++){
+          const {h,age}=reserveTemplates[i%reserveTemplates.length];
+          let n=1,name;
+          do{name=h.name+'・予備'+n++;}while(reservedNames.has(name));
+          reservedNames.add(name);
+          candidates.push({h,age,name});
+        }
+      }
+      for(const {h,age,name} of candidates){
         if(field.length>=18)break;
         field.push({
-          name:h.name,sex:h.sex,coatType:h.coatType,tactic:h.tactic,age,
+          name,sex:h.sex,coatType:h.coatType,tactic:h.tactic,age,
           growth:h.growth,bestDistance:h.bestDistance,
           aptMin:h.aptMin,aptMax:h.aptMax,
           // The game V98 normal-race COM snapshot uses the permanent
@@ -177,7 +195,7 @@ def build_game(card: dict) -> str:
           going:{...h.goingAptitude},g1Wins:h.g1Wins,
           form:75,fatigue:0,earnedPrize:0,isCom:true
         });
-        usedNames.add(h.name);
+        usedNames.add(name);
       }
       // Never fall back to the normal game's A-rank/star-priority field:
       // that would silently violate the S+ and distance-aptitude rule.

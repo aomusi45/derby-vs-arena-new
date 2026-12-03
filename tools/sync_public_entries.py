@@ -18,7 +18,7 @@ import registered_horses
 PROJECT = 'derby-vs-arena'
 BASE = f'projects/{PROJECT}/databases/(default)/documents'
 API = 'https://firestore.googleapis.com/v1/'
-SLOT_MS = 15 * 60 * 1000
+SLOT_MS = 20 * 60 * 1000
 
 
 def request_json(url, token, data=None):
