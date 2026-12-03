@@ -26,7 +26,7 @@ from pathlib import Path
 import registered_horses
 
 ROOT = Path(__file__).resolve().parents[1]
-SLOT_MS = 900_000
+SLOT_MS = 1_200_000
 DAY_MS = 86_400_000
 PAPER_MS = 30_000
 RECORD_NAME = 'derby-fantasy-official-vs-replay'
@@ -34,7 +34,7 @@ RECORD_NAME = 'derby-fantasy-official-vs-replay'
 
 def load_catalog() -> dict:
     data = json.loads((ROOT / 'race_catalog.json').read_text(encoding='utf-8'))
-    if data['version'] != 1 or data['intervalMinutes'] != 15 or not data['races']:
+    if data['version'] != 1 or data['intervalMinutes'] != 20 or not data['races']:
         raise ValueError('公式GⅠ番組表が不正です')
     return data
 
@@ -406,7 +406,7 @@ def metadata_for(record: dict, card: dict, slot: int) -> dict:
         'horseKeys': record.get('horseKeys', []),
         'registrationSnapshotMs': record.get('registrationSnapshotMs', 0),
         'slot': slot,
-        'intervalMinutes': 15,
+        'intervalMinutes': 20,
         'file': f'races/{slot}.json.gz',
         'raceId': record['raceId'],
         'name': card['name'], 'venue': card['venue'],
@@ -427,7 +427,7 @@ def metadata_for(record: dict, card: dict, slot: int) -> dict:
 def has_expired(row: dict, at_ms: int) -> bool:
     # Preserve the 24-hour retention of existing 10-minute records after the changeover.
     interval = int(row.get('intervalMinutes', 10))
-    if interval not in (10, 15):
+    if interval not in (10, 15, 20):
         raise ValueError('記録の開催間隔が不正です')
     completed = row['slot'] * interval * 60_000 + PAPER_MS + row['durationMs']
     return completed + DAY_MS <= at_ms
@@ -443,7 +443,7 @@ def public_registration_summary(entries: list[dict], catalog: dict,
     """
     next_slot = ((int(time.time() * 1000) if published_at_ms is None else published_at_ms) // SLOT_MS) + 1
     card = cycle_card(next_slot, catalog)
-    published = next((row for row in records if row.get('intervalMinutes') == 15
+    published = next((row for row in records if row.get('intervalMinutes') == 20
                       and row.get('slot') == next_slot), None)
     if published is not None:
         candidate_count = len(published.get('registrations', []))
@@ -508,29 +508,30 @@ def publish_record(record: dict | None, card: dict | None, slot: int, now_ms: in
 def scheduled_slot(now_ms: int) -> int:
     """For the :08/:23/:38/:53 cron, do not skip a race if GitHub starts late.
 
-    Before the :15 boundary, record the upcoming race. If the runner starts
+    Before the next 20-minute boundary, record the upcoming race. If the runner starts
     after that boundary (up to the next scheduled preparation), record the
     still-current race rather than skipping it for the following slot.
     This never creates two slots in one run.
     """
     current = now_ms // SLOT_MS
     elapsed = now_ms % SLOT_MS
-    return current + (1 if elapsed >= 8 * 60_000 else 0)
+    return current + (1 if elapsed >= 13 * 60_000 else 0)
 
 
 def pending_record_slots(now_ms: int, catalog: dict, records: list[dict]) -> list[int]:
     """Prioritize the next scheduled race, then backfill the newest missing slot.
 
     Bound each invocation to two recordings so a long backlog cannot block the
-    next 15-minute GitHub Actions run. Only repair slots still within 24 hours.
+    next 20-minute GitHub Actions run. Only repair slots still within 24 hours.
     A repeated/late workflow is idempotent and will not overwrite valid races.
     """
     primary = scheduled_slot(now_ms)
     valid = {row['slot'] for row in records
-             if row.get('intervalMinutes') == 15 and
+             if row.get('intervalMinutes') == 20 and
              (ROOT / row['file']).is_file() and not has_expired(row, now_ms)}
     anchor = int(datetime.fromisoformat(catalog['cycleStartsAt']).timestamp()*1000)//SLOT_MS
-    earliest = max(anchor, (now_ms-DAY_MS+SLOT_MS-1)//SLOT_MS)
+    old_ends = [r['slot']*15*60_000+15*60_000 for r in records if r.get('intervalMinutes')==15]
+    earliest = max(anchor, (now_ms-DAY_MS+SLOT_MS-1)//SLOT_MS, (max(old_ends)+SLOT_MS-1)//SLOT_MS if old_ends else 0)
     current = now_ms//SLOT_MS
     pending = []
     if primary not in valid:
@@ -553,14 +554,14 @@ def blocked_com_names(card,existing,careers,cutoff,slot):
     state={}
     for doc in careers:
         f=doc['fields']; identity=doc['name'].rsplit('/',1)[-1]
-        state[identity]=[f['horseName']['stringValue'],int(f.get('lastSlot',{}).get('integerValue','0')),
+        state[identity]=[f['horseName']['stringValue'],int(f.get('lastSlot',{}).get('integerValue','0')) * int(f.get('lastSlotInterval',{}).get('integerValue','15')) // 20,
                          int(f.get('count',{}).get('integerValue','0')),
                          {r['raceName'] for r in read_history(f.get('cycleRaceResults'))}]
     # Include recorded but not yet credited races (including upcoming slots).
     # For historical backfill, conservatively retain pending names across boundaries.
-    backfill=any(m.get("intervalMinutes")==15 and m["slot"]>slot for m in existing)
+    backfill=any(m.get("intervalMinutes")==20 and m["slot"]>slot for m in existing)
     for meta in sorted(existing,key=lambda r:r['slot']):
-        if meta.get('intervalMinutes')!=15 or meta['slot']<cutoff:continue
+        if meta.get('intervalMinutes')!=20 or meta['slot']<cutoff:continue
         for row in meta.get('results',[]):
             identity=make_id(row)
             if not identity.startswith('c_'):continue
@@ -575,7 +576,7 @@ def blocked_com_names(card,existing,careers,cutoff,slot):
 
 async def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--slot', type=int, help='test/manual exact epoch 15-minute slot')
+    parser.add_argument('--slot', type=int, help='test/manual exact epoch 20-minute slot')
     parser.add_argument('--record-file', type=Path, help='test-only: use genuine saved record JSON instead of Chromium')
     args = parser.parse_args()
     now_ms = int(time.time()*1000)
@@ -639,7 +640,7 @@ async def main() -> None:
                     if not entrants:
                         raise
                     # A new registered horse must never stop the established
-                    # COM-only 15-minute event. Keep the original race running.
+                    # COM-only 20-minute event. Keep the original race running.
                     import traceback
                     traceback.print_exc()
                     print('WARNING: registered roster failed; retrying established COM field.',flush=True)

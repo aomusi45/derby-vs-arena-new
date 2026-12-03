@@ -23,10 +23,10 @@ REST='https://firestore.googleapis.com/v1/'
 
 
 def appearances(records):
-    """Only real, completed published 15-minute race registrations are counted."""
+    """Only real, completed published 20-minute race registrations are counted."""
     seen=set()
     for record in records:
-        if record.get('intervalMinutes') != 15 or type(record.get('slot')) is not int:
+        if record.get('intervalMinutes') != 20 or type(record.get('slot')) is not int:
             continue
         slot=record['slot']
         keys=record.get('horseKeys',[])

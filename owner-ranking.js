@@ -10,7 +10,7 @@
   if(!body||!archive||!description||!more)return;
   let data=null,visible=20,fetching=false,openWeekly='',openAward='';
   const money=n=>new Intl.NumberFormat('ja-JP').format(n)+'円';
-  const SLOT_MS=900000;
+  const SLOT_MS=1200000;
   const fmtSlot=slot=>new Intl.DateTimeFormat('ja-JP',{
     timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',
     hour:'2-digit',minute:'2-digit',hour12:false

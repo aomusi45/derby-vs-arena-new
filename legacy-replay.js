@@ -2,12 +2,12 @@
    Kept separate to preserve present scheduling, registration and rankings. */
 (()=>{
 'use strict';
-const SLOT_MS=15*60*1000, PAPER_MS=30000;
+const SLOT_MS=20*60*1000, PAPER_MS=30000;
 const $=id=>document.getElementById(id);
 const two=n=>String(n).padStart(2,'0');
 const countdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${two(Math.floor(s/60))}:${two(s%60)}`;};
 const slotAt=time=>Math.floor(time/SLOT_MS);
-const slotStartMs=meta=>meta.slot*(meta.intervalMinutes===15?SLOT_MS:600000);
+const slotStartMs=meta=>meta.slot*((meta.intervalMinutes||10)*60000);
 const state={watchSerial:0,enginePromise:null,watchMode:'',archiveMeta:null,record:null};
   const recordCheck=obj=>!!obj && obj.schema==='derby-fantasy-official-vs-replay' && obj.version===2 && obj.status==='complete' &&
     typeof obj.race?.name==='string' && Number.isFinite(obj.durationMs) && obj.durationMs>0 && obj.durationMs<SLOT_MS-PAPER_MS &&

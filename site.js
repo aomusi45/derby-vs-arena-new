@@ -1,7 +1,7 @@
-/* DBF official VS arena: 15-minute status and delayed results. No live or archive viewer. */
+/* DBF official VS arena: 20-minute status and delayed results. No live or archive viewer. */
 (()=>{
   'use strict';
-  const SLOT_MS=15*60*1000, DAY_MS=24*60*60*1000, PAPER_MS=30000;
+  const SLOT_MS=20*60*1000, DAY_MS=24*60*60*1000, PAPER_MS=30000;
   const $=id=>document.getElementById(id);
   const state={catalog:[],records:[],error:'',manifestLast:0,listLast:0,lastJSTDate:'',refreshing:false};
   const slotAt=time=>Math.floor(time/SLOT_MS);
@@ -12,9 +12,9 @@
   const yen=n=>new Intl.NumberFormat('ja-JP').format(n)+'円';
   const fileSafe=f=>typeof f==='string' && /^races\/[0-9]+\.json(?:\.gz)?$/.test(f);
   // Old 10-minute records stay available for their original 24-hour retention period.
-  const slotStartMs=meta=>meta.slot*(meta.intervalMinutes===15?SLOT_MS:600000);
+  const slotStartMs=meta=>meta.slot*((meta.intervalMinutes||10)*60000);
   const completedAt=meta=>slotStartMs(meta)+PAPER_MS+meta.durationMs;
-  const publishAt=meta=>slotStartMs(meta)+(meta.intervalMinutes===15?SLOT_MS:600000);
+  const publishAt=meta=>slotStartMs(meta)+((meta.intervalMinutes||10)*60000);
   const isPublished=(meta,now)=>now>=publishAt(meta)&&now>=completedAt(meta);
   const isRetained=(meta,now)=>completedAt(meta)+DAY_MS>now;
   const idForSlot=slot=>{
@@ -31,7 +31,7 @@
   function validateMeta(row){
     return row && Number.isSafeInteger(row.slot) && row.slot>0 && fileSafe(row.file) &&
       Number.isFinite(row.durationMs) && row.durationMs>0 && row.durationMs<SLOT_MS-PAPER_MS &&
-      (row.intervalMinutes===undefined||row.intervalMinutes===10||row.intervalMinutes===15) &&
+      (row.intervalMinutes===undefined||row.intervalMinutes===10||row.intervalMinutes===15||row.intervalMinutes===20) &&
       typeof row.name==='string' && row.name.length<=100 && typeof row.venue==='string' &&
       Number.isInteger(row.distance) && row.distance>0 &&
       Number.isInteger(row.firstPrizeYen) && row.firstPrizeYen>=0 &&
@@ -41,7 +41,7 @@
   }
   async function initializeCatalog(){
     const payload=await fetchJSON('./race_catalog.json');
-    if(payload?.version!==1||payload.intervalMinutes!==15||!Array.isArray(payload.races)||payload.races.length<1)
+    if(payload?.version!==1||payload.intervalMinutes!==20||!Array.isArray(payload.races)||payload.races.length<1)
       throw Error('GⅠレース一覧が不正です。');
     state.catalog=payload.races;
   }
@@ -101,7 +101,7 @@
     $('live-race-name').textContent=card?.name||'GⅠレース一覧を取得中';
     $('live-race-info').textContent=active?'':(state.error||'開催情報を確認しています。');
     // Result disclosure remains gated by the existing publication logic.
-    // The next 15-minute slot is only an estimated display time.
+    // The next 20-minute slot is only an estimated display time.
     const resultTimer=$('vs-live-result-countdown');
     if(resultTimer)resultTimer.textContent=active?'あと '+countdown(end-now):'確認中…';
     $('live-race-next').textContent='開催枠（日本時間）：'+clock(slot*SLOT_MS)+'～'+clock(end)+' ／ 次の切替まで '+countdown(end-now);

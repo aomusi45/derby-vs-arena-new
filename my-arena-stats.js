@@ -9,7 +9,7 @@
   const horse=$('vs-my-week-horse'),prize=$('vs-my-week-prize'),rank=$('vs-my-week-rank');
   const note=$('vs-my-week-note'),weekResults=$('vs-my-week-results'),button=$('vs-my-races-toggle'),list=$('vs-my-races-list');
   if(!horse||!prize||!rank||!note||!weekResults||!button||!list)return;
-  const SLOT_MS=900000,DAY_MS=86400000,DELAY_MS=30000;
+  const SLOT_MS=1200000,DAY_MS=86400000,DELAY_MS=30000;
   const yen=n=>new Intl.NumberFormat('ja-JP').format(n)+'円';
   const traits=row=>['牡','牝','セ'].includes(row?.sex)&&
     Number.isInteger(row?.age)&&row.age>=2&&row.age<=8?'（'+row.sex+'・'+row.age+'歳）':'';
@@ -61,7 +61,7 @@
     if(expanded)renderRaces(id);
   }
   function isRetained(meta,now){
-    if(!meta || meta.intervalMinutes!==15 || !Number.isSafeInteger(meta.slot) ||
+    if(!meta || meta.intervalMinutes!==20 || !Number.isSafeInteger(meta.slot) ||
       !Number.isFinite(meta.durationMs) || !Array.isArray(meta.results))return false;
     const slotMs=meta.slot*SLOT_MS;
     const ended=slotMs+DELAY_MS+meta.durationMs;

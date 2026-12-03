@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SLOT_MS = 900_000
+SLOT_MS = 1_200_000
 DAY_MS = 86_400_000
 PAPER_MS = 30_000
 MAX_RETRIES = 6
@@ -39,7 +39,7 @@ def manifest_rows(raw: dict) -> dict[int, dict]:
         expected = f'races/{slot}.json.gz'
         if slot < 0 or row.get('file') != expected:
             raise ValueError('レース記録のファイル名が不正です')
-        if int(row.get('intervalMinutes', 10)) not in (10, 15):
+        if int(row.get('intervalMinutes', 10)) not in (10, 15, 20):
             raise ValueError('レース記録の間隔が不正です')
         if slot in rows:
             raise ValueError(f'同じレース枠が重複しています: {slot}')

@@ -263,14 +263,14 @@ def unique_horse_count(entries: list[dict]) -> int:
 
 def choose(entries: list[dict], card: dict, slot: int, published: list[dict], usage: dict | None = None) -> list[dict]:
     """One entry/slot; lifetime <=20; G1 <=2, using permanent Firestore receipts."""
-    slot_start_ms = slot * 900_000
+    slot_start_ms = slot * 1_200_000
     target_day = datetime.fromtimestamp(slot_start_ms/1000, timezone.utc).astimezone(JST).date()
     already_raced_today = set()
     for meta in published:
-        if (meta.get('name') != card.get('name') or meta.get('intervalMinutes') != 15 or
+        if (meta.get('name') != card.get('name') or meta.get('intervalMinutes') not in (15, 20) or
                 type(meta.get('slot')) is not int):
             continue
-        raced_day = datetime.fromtimestamp(meta['slot']*900, timezone.utc).astimezone(JST).date()
+        raced_day = datetime.fromtimestamp(meta['slot']*meta['intervalMinutes']*60, timezone.utc).astimezone(JST).date()
         if raced_day == target_day:
             already_raced_today.update(k for k in meta.get('horseKeys', []) if isinstance(k,str))
     used_receipts = set()
@@ -334,7 +334,7 @@ def choose(entries: list[dict], card: dict, slot: int, published: list[dict], us
             reserved_slot=row.get('reservedSlot')
             if reserved_slot is None:
                 # Legacy immediate registration belongs only to NEXT heat.
-                if not ((slot_start_ms - 900_000) * 1000 <= submitted_us < slot_start_ms * 1000):
+                if not ((slot_start_ms - 1_200_000) * 1000 <= submitted_us < slot_start_ms * 1000):
                     continue
             else:
                 # V30: guaranteed fixed slot, accepted before the seven-minute

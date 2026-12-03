@@ -27,13 +27,13 @@ def consumption_plan(documents: list[dict], records: list[dict]) -> list[dict]:
     published_slots = set()
     current_week = registered_horses.jst_week_index(int(datetime.now(timezone.utc).timestamp()*1000))
     for record in records:
-        if record.get('intervalMinutes') != 15 or not isinstance(record.get('slot'), int):
+        if record.get('intervalMinutes') != 20 or not isinstance(record.get('slot'), int):
             continue
         published_slots.add(record['slot'])
         identifiers = record.get('registrations', [])
         published_receipts.update(i for i in identifiers if isinstance(i, str))
         for identifier in identifiers:
-            legacy_receipts[identifier] = max(legacy_receipts.get(identifier, 0), record['slot'] * 900000)
+            legacy_receipts[identifier] = max(legacy_receipts.get(identifier, 0), record['slot'] * 1200000)
         cutoff = record.get('registrationSnapshotMs')
         if isinstance(cutoff, int) and cutoff > 0:
             for token in record.get('horseTokens', []):
@@ -49,11 +49,11 @@ def consumption_plan(documents: list[dict], records: list[dict]) -> list[dict]:
                       updated_us <= legacy_receipts[row['legacyId']] * 1000)
             cloned = (row['horseToken'] in used_horse_cutoffs and
                       updated_us <= used_horse_cutoffs[row['horseToken']] * 1000)
-            # A submission made within a 15-minute cycle is for the next
+            # A submission made within a 20-minute cycle is for the next
             # scheduled slot. Once that slot has a published result, its
             # registration is no longer active, even if the race fell back to
             # COM-only. Never count this as a completed horse appearance.
-            assigned_slot = (updated_us // 1000) // 900_000 + 1
+            assigned_slot = (updated_us // 1000) // 1_200_000 + 1
             completed_slot = assigned_slot in published_slots
             expired_week = row['weekIndex'] < current_week
             if not (matched or legacy or cloned or completed_slot or expired_week):

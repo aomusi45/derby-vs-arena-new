@@ -31,8 +31,8 @@
   // Public racing calendar and privacy-safe registration counts.
   // The Firestore "vs_entries" collection is intentionally NOT listable from
   // browsers; its aggregate is published by the existing server recording job.
-  const SLOT_MS=15*60*1000;
-  const REGISTRATION_OPEN_MS=8*60*1000; // Close seven minutes before the next heat.
+  const SLOT_MS=20*60*1000;
+  const REGISTRATION_OPEN_MS=13*60*1000; // Close seven minutes before the next heat.
   const WEEK_MS=7*24*60*60*1000;
   const WEEK_EPOCH_MS=Date.UTC(1970,0,4,15); // Monday 00:00 JST
   const jstWeekIndex=ms=>Math.floor((ms-WEEK_EPOCH_MS)/WEEK_MS);
@@ -71,7 +71,7 @@
     timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'
   }).format(new Date(ms));
   const nextSlot=()=>Math.floor(Date.now()/SLOT_MS)+1;
-  // A registration belongs only to the immediately following 15-minute heat.
+  // A registration belongs only to the immediately following 20-minute heat.
   // The Firestore server timestamp, not browser cache or local clock at signup,
   // identifies the slot. Older public records are never shown in later heats.
   const assignedSlot=stamp=>{
@@ -90,7 +90,7 @@
     const pad=n=>String(n).padStart(2,'0');
     return pad(Math.floor(total/60))+':'+pad(total%60);
   };
-  const nextRecorded=slot=>publicManifest?.records?.find(row=>row?.intervalMinutes===15&&row.slot===slot)||null;
+  const nextRecorded=slot=>publicManifest?.records?.find(row=>row?.intervalMinutes===20&&row.slot===slot)||null;
   const validAppearances=count=>Number.isSafeInteger(count)&&count>=0&&count<=20;
   const validSex=sex=>['牡','牝','セ'].includes(sex);
   const validAge=age=>Number.isInteger(age)&&age>=2&&age<=8;
@@ -123,7 +123,7 @@
     if(!bookingsLoaded){bookingList.textContent='予約情報をサーバーから確認しています。';return;}
     if(savedHorse.appearances>=20){bookingList.textContent='20戦終了です。新しい馬を登録してください。';return;}
     let n=0;
-    for(let slot=slotStart;slot<slotStart+96;slot++){
+    for(let slot=slotStart;slot<slotStart+72;slot++){
       const ms=slot*SLOT_MS;
       if(jpDay(ms)!==day)break;
       const card=slotCard(slot);
@@ -332,7 +332,7 @@
       ]);
       if(!catalogResponse.ok||!manifestResponse.ok)throw Error('公開データを取得できません');
       const [catalog,manifest]=await Promise.all([catalogResponse.json(),manifestResponse.json()]);
-      if(catalog.version!==1||catalog.intervalMinutes!==15||
+      if(catalog.version!==1||catalog.intervalMinutes!==20||
          !Array.isArray(catalog.races)||!catalog.races.length||
          !Number.isFinite(Date.parse(catalog.cycleStartsAt))||
          manifest.version!==2||!Array.isArray(manifest.records))

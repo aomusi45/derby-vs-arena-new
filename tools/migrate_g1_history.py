@@ -107,7 +107,7 @@ def main():
     except HTTPError as error:
         if error.code!=404:raise
     cat=json.loads((ROOT/'race_catalog.json').read_text(encoding='utf8'))
-    if cat.get('version')!=1 or cat.get('intervalMinutes')!=15 or not cat.get('races'):
+    if cat.get('version')!=1 or cat.get('intervalMinutes') not in (15,20) or not cat.get('races'):
         raise ValueError('公式番組表が不正です')
     originals=documents(token,'vs_appearance_receipts')
     migrated={d['name'].rsplit('/',1)[-1] for d in documents(token,'vs_g1_backfill_receipts')}

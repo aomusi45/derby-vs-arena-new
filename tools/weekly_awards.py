@@ -22,7 +22,7 @@ PROJECT=registered_horses.PROJECT_ID
 BASE=f'projects/{PROJECT}/databases/(default)/documents'
 API='https://firestore.googleapis.com/v1/'
 JST=timezone(timedelta(hours=9))
-SLOT_MS=900_000
+SLOT_MS=1_200_000
 COMPLETE_DELAY_MS=30_000
 
 
@@ -177,7 +177,7 @@ def commit(token,writes):
 
 
 def race_rows(meta):
-    if meta.get('intervalMinutes')!=15 or type(meta.get('slot')) is not int:
+    if meta.get('intervalMinutes')!=20 or type(meta.get('slot')) is not int:
         return []
     first=meta.get('firstPrizeYen')
     if not isinstance(first,int) or first<=0:raise ValueError('1着賞金が不正です')
@@ -210,7 +210,7 @@ def update_com(token,row,slot,race_name,top_two):
     path='vs_com_career/'+row['rankingId']
     previous=doc_get(token,path)
     raw=previous.get('fields',{}) if previous else {}
-    last_slot=int(raw.get('lastSlot',{}).get('integerValue','0'))
+    last_slot=int(raw.get('lastSlot',{}).get('integerValue','0')) * int(raw.get('lastSlotInterval',{}).get('integerValue','15')) // 20
     if previous and slot<=last_slot:
         # A reset may clear race receipts while retaining COM career counters.
         # Never credit the same or an older slot twice. Other horses in this
@@ -255,7 +255,7 @@ def update_com(token,row,slot,race_name,top_two):
         places={f'p{i}':0 for i in range(1,6)}
     data={'horseName':row['horseName'],'comCycleVersion':2,
           'count':count,'cyclePrizeYen':earned,'cyclePlaces':places,
-          'totalStarts':total+1,'lastSlot':slot,
+          'totalStarts':total+1,'lastSlot':slot,'lastSlotInterval':20,
           'cycleRaceResults':history,**extra}
     write={'update':{'name':BASE+'/'+path,'fields':fields(data)},
            'updateMask':{'fieldPaths':list(data)+[
@@ -318,7 +318,7 @@ def com_weekly_write(token,path,row,week,completed,completed_places,cycle_starts
 
 
 def load_race_receipts(token,records):
-    names=[BASE+f"/vs_weekly_race_receipts/{m['slot']}" for m in records if m.get("intervalMinutes")==15 and type(m.get("slot")) is int]
+    names=[BASE+f"/vs_weekly_race_receipts/{m['slot']}" for m in records if m.get("intervalMinutes")==20 and type(m.get("slot")) is int]
     if not names:return {}
     names=list(dict.fromkeys(names))
     receipts={}
@@ -397,7 +397,7 @@ def reset_cutoff(token):
     marker=doc_get(token,RESET_PATH)
     if not marker or not marker['fields'].get('done',{}).get('booleanValue'):
         raise RuntimeError('V21 ranking reset not completed')
-    return int(marker['fields']['cutoffSlot']['integerValue'])
+    return int(marker['fields']['cutoffSlot']['integerValue']) * int(marker['fields'].get('slotInterval',{}).get('integerValue','15')) // 20
 
 
 def initialize_v21_reset(token,records):
@@ -407,8 +407,8 @@ def initialize_v21_reset(token,records):
     marker=doc_get(token,RESET_PATH)
     if marker and marker['fields'].get('done',{}).get('booleanValue'):return
     if not marker:
-        cutoff=max([int(datetime.now(timezone.utc).timestamp()*1000)//SLOT_MS]+[r['slot']+1 for r in records if r.get('intervalMinutes')==15])
-        commit(token,[{'update':{'name':BASE+'/'+RESET_PATH,'fields':fields({'cutoffSlot':cutoff,'done':False})},'currentDocument':{'exists':False}}])
+        cutoff=max([int(datetime.now(timezone.utc).timestamp()*1000)//SLOT_MS]+[r['slot']+1 for r in records if r.get('intervalMinutes')==20])
+        commit(token,[{'update':{'name':BASE+'/'+RESET_PATH,'fields':fields({'cutoffSlot':cutoff,'slotInterval':20,'done':False})},'currentDocument':{'exists':False}}])
     else:
         cutoff=int(marker['fields']['cutoffSlot']['integerValue'])
     targets=[]
@@ -426,7 +426,7 @@ def initialize_v21_reset(token,records):
         targets.extend(list_docs(token,collection))
     for i in range(0,len(targets),300):
         commit(token,[{'delete':d['name']} for d in targets[i:i+300]])
-    commit(token,[{'update':{'name':BASE+'/'+RESET_PATH,'fields':fields({'cutoffSlot':cutoff,'done':True})}}])
+    commit(token,[{'update':{'name':BASE+'/'+RESET_PATH,'fields':fields({'cutoffSlot':cutoff,'slotInterval':20,'done':True})}}])
     print('V21 ranking reset complete; cutoff slot:',cutoff,flush=True)
 
 
@@ -454,7 +454,7 @@ def commit_race(token,meta,receipts=None,cutoff=0):
             raise RuntimeError('同じ開催枠の賞金記録が変更されました。再加算を中止します')
         if slot<cutoff:return False
         # Backfill legacy receipts ONCE, without ever crediting prize/starts
-        # again. The marker prevents repetitive writes on every 15-minute run.
+        # again. The marker prevents repetitive writes on every 20-minute run.
         if prior['fields'].get('historyVersion',{}).get('integerValue')=='1':
             return False
         backfill=[{'update':{'name':BASE+'/'+receipt_path,
@@ -596,8 +596,8 @@ def cleanup_weekly_candidates(token,current_week,now):
     additional week of temporary source gives the operator a recovery window.
     """
     local=now.astimezone(JST)
-    # This job runs every 15 minutes; scan up to 120 source documents only
-    # early each Monday, never 96 times/day on the free Firestore quota.
+    # This job runs every 20 minutes; scan up to 120 source documents only
+    # early each Monday, never 72 times/day on the free Firestore quota.
     if local.weekday()!=0 or local.hour>=3:return 0
     stale_before=(datetime.fromisoformat(current_week).date()-timedelta(days=7)).isoformat()
     docs=list_docs(token,'vs_weekly_candidate_payloads')
