@@ -235,8 +235,8 @@
     {
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 2140000000,
-      "starts": 8,
+      "prizeYen": 2440000000,
+      "starts": 9,
       "raceResults": [
         {
           "slot": 1496933,
@@ -248,6 +248,17 @@
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "大差"
+        },
+        {
+          "slot": 1496934,
+          "raceName": "宝塚記念",
+          "place": 1,
+          "prizeYen": 300000000,
+          "firstHorseName": "オスゼットー",
+          "secondHorseName": "アーモンドアイス・予備1",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "5 1/2馬身"
         },
         {
           "slot": 1995812,
@@ -2164,7 +2175,7 @@
       "rank": 2,
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 2140000000
+      "prizeYen": 2440000000
     },
     {
       "rank": 3,
@@ -2400,6 +2411,19 @@
     {
       "ownerName": "管理人あおむし",
       "horseName": "オスゼットー",
+      "slot": 1496934,
+      "raceName": "宝塚記念",
+      "place": 1,
+      "prizeYen": 300000000,
+      "firstHorseName": "オスゼットー",
+      "secondHorseName": "アーモンドアイス・予備1",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "5 1/2馬身"
+    },
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "オスゼットー",
       "slot": 1496933,
       "raceName": "安田記念",
       "place": 1,
@@ -2416,7 +2440,7 @@
     {
       "rank": 1,
       "ownerName": "管理人あおむし",
-      "prizeYen": 7825000000
+      "prizeYen": 8125000000
     }
   ]
 }
