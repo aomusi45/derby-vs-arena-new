@@ -12,7 +12,8 @@ import random
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote, urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from http_retry import urlopen
 
 JST = timezone(timedelta(hours=9))
 STATS = ('speed','sta','kick','early','sustain','grit','stability')

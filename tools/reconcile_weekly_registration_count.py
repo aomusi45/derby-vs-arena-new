@@ -16,7 +16,8 @@ import sys
 from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import quote
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from http_retry import urlopen
 
 import registered_horses
 
