@@ -12904,6 +12904,90 @@
       "horseTokens": [],
       "horseKeys": [],
       "registrationSnapshotMs": 0,
+      "slot": 1995871,
+      "intervalMinutes": 15,
+      "file": "races/1995871.json.gz",
+      "raceId": "dfvs-mx7ahkda-mkdpn8qp",
+      "name": "天皇賞（秋）",
+      "venue": "東京",
+      "distance": 2000,
+      "month": 11,
+      "durationMs": 109925,
+      "firstPrizeYen": 300000000,
+      "results": [
+        {
+          "place": 1,
+          "no": 5,
+          "name": "ナリタブライワン",
+          "timeSeconds": 108.09579325763147,
+          "margin": "―",
+          "prizeYen": 300000000,
+          "rankingId": "c_8a82e28274196b79b3f43eae838794e3",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 2,
+          "no": 3,
+          "name": "シンボリルドルフィ",
+          "timeSeconds": 108.09705970015325,
+          "margin": "ハナ",
+          "prizeYen": 120000000,
+          "rankingId": "c_1309b2ba92fffc3d6134b62ad5bac217",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 3,
+          "no": 1,
+          "name": "ラヴズオンリーニャ",
+          "timeSeconds": 108.179053775593,
+          "margin": "3/4馬身",
+          "prizeYen": 75000000,
+          "rankingId": "c_b04605fb6dd3982a182a0053602425d7",
+          "sex": "牝",
+          "age": 3
+        },
+        {
+          "place": 4,
+          "no": 6,
+          "name": "ダイワスカーレッタ",
+          "timeSeconds": 108.55613625451723,
+          "margin": "3 1/4馬身",
+          "prizeYen": 45000000,
+          "rankingId": "c_70c058b2ac7435b23e99748fa377315a",
+          "sex": "牝",
+          "age": 3
+        },
+        {
+          "place": 5,
+          "no": 2,
+          "name": "オルフェーブル",
+          "timeSeconds": 109.41136561747757,
+          "margin": "7 1/4馬身",
+          "prizeYen": 30000000,
+          "rankingId": "c_d0730f503e973aeb41a69827821474b7",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 6,
+          "no": 4,
+          "name": "クロワデュノワール",
+          "timeSeconds": 109.91700585019377,
+          "margin": "4 1/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_e436c1ee354319197ae5aacca0a5bdba",
+          "sex": "牡",
+          "age": 3
+        }
+      ]
+    },
+    {
+      "registrations": [],
+      "horseTokens": [],
+      "horseKeys": [],
+      "registrationSnapshotMs": 0,
       "slot": 1995872,
       "intervalMinutes": 15,
       "file": "races/1995872.json.gz",
@@ -13286,13 +13370,97 @@
           "age": 3
         }
       ]
+    },
+    {
+      "registrations": [],
+      "horseTokens": [],
+      "horseKeys": [],
+      "registrationSnapshotMs": 0,
+      "slot": 1995874,
+      "intervalMinutes": 15,
+      "file": "races/1995874.json.gz",
+      "raceId": "dfvs-mx7ahee9-4xomndej",
+      "name": "ジャパンカップ",
+      "venue": "東京",
+      "distance": 2400,
+      "month": 11,
+      "durationMs": 131525,
+      "firstPrizeYen": 500000000,
+      "results": [
+        {
+          "place": 1,
+          "no": 4,
+          "name": "シンボリルドルフィ",
+          "timeSeconds": 129.1997957448416,
+          "margin": "―",
+          "prizeYen": 500000000,
+          "rankingId": "c_1309b2ba92fffc3d6134b62ad5bac217",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 2,
+          "no": 2,
+          "name": "ナリタブライワン",
+          "timeSeconds": 129.4999151967494,
+          "margin": "2 1/2馬身",
+          "prizeYen": 200000000,
+          "rankingId": "c_8a82e28274196b79b3f43eae838794e3",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 3,
+          "no": 6,
+          "name": "オルフェーブル",
+          "timeSeconds": 130.1404475511936,
+          "margin": "5 1/2馬身",
+          "prizeYen": 125000000,
+          "rankingId": "c_d0730f503e973aeb41a69827821474b7",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 4,
+          "no": 1,
+          "name": "ラヴズオンリーニャ",
+          "timeSeconds": 130.30987240158473,
+          "margin": "1 1/2馬身",
+          "prizeYen": 75000000,
+          "rankingId": "c_b04605fb6dd3982a182a0053602425d7",
+          "sex": "牝",
+          "age": 3
+        },
+        {
+          "place": 5,
+          "no": 3,
+          "name": "クロワデュノワール",
+          "timeSeconds": 130.74776820348993,
+          "margin": "3 3/4馬身",
+          "prizeYen": 50000000,
+          "rankingId": "c_e436c1ee354319197ae5aacca0a5bdba",
+          "sex": "牡",
+          "age": 3
+        },
+        {
+          "place": 6,
+          "no": 5,
+          "name": "ダイワスカーレッタ",
+          "timeSeconds": 131.50671425632694,
+          "margin": "6 1/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_70c058b2ac7435b23e99748fa377315a",
+          "sex": "牝",
+          "age": 3
+        }
+      ]
     }
   ],
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796285418980,
-    "nextSlot": 1995873,
+    "asOfMs": 1796286274965,
+    "nextSlot": 1995874,
     "nextCandidateCount": 0,
     "nextFinal": true
   }
