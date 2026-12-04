@@ -151,7 +151,7 @@
 .vs-my-race-item-detail{font-size:12px;color:#c4d1c7;line-height:1.8;overflow-wrap:anywhere}
 .vs-my-race-watch{padding:8px 14px;min-height:36px;margin-top:5px}
 #vs-my-week-note{color:#b6c8bc;font-size:11px;line-height:1.6;margin:5px 0 0}
-/* V10: weekly results persist until Sunday; replay links remain 24h only. */
+/* V10: weekly results persist until Sunday; replay links remain 2h only. */
 .vs-my-week-results-heading{margin:15px 0 5px;color:#f3db9e;font-size:14px;font-weight:800}
 #vs-my-week-results{max-height:340px;overflow-y:auto;margin:6px 0 10px;border-top:1px solid #b8955140}
 #vs-my-week-results .vs-my-week-result{border-bottom:1px solid #b8955138;padding:10px 2px}
@@ -438,7 +438,7 @@
           <h2>レース結果</h2>
           <p role="note" style="margin:12px 0;padding:11px 13px;border:1px solid #d4b77688;border-radius:8px;background:#273b31;color:#ffe9ae;font-size:13px;font-weight:700;line-height:1.75">🖥️ PCからご覧いただくと、迫力のレースシーンをお楽しみいただけます！</p>
           <span class="status" id="vs-result-status">開催記録なし</span>
-          <div id="vs-result-list" aria-live="polite"><p>直近24時間のレース記録を確認しています。</p></div>
+          <div id="vs-result-list" aria-live="polite"><p>直近2時間のレース記録を確認しています。</p></div>
         </section>
       </div>
       <section id="vs-participation-terms" class="vs-fair-play-terms" aria-labelledby="vs-participation-terms-title">
@@ -883,7 +883,7 @@ window.DBFArchiveLegacy=Object.freeze({open(meta){if(meta&&typeof meta.file==='s
   }).observe(root,{subtree:true,childList:true,characterData:true});
 })();
 </script>
-<script src="site.js" defer></script>
+<script src="site.js?v=20261204-v27" defer></script>
 <script src="visitor-counter.js?v=20261113-v16" defer></script>
 <script src="owner-ranking.js?v=20261115-v33-podium-details" defer></script>
 <script src="lifetime-owner-ranking.js?v=20261127-v2" defer></script>
@@ -891,7 +891,7 @@ window.DBFArchiveLegacy=Object.freeze({open(meta){if(meta&&typeof meta.file==='s
 <script src="private-feedback-v18.js" defer></script>
 <script src="registration.js?v=20261128-v7-consent-persist" defer></script>
 <script src="feedback-board.js?v=20261116-v40-stuck-loading-recovery" defer></script>
-<script src="my-arena-stats.js?v=20261114-v31-no-results-spoilers" defer></script>
+<script src="my-arena-stats.js?v=20261204-v27" defer></script>
 <!-- DBF arena return-to-game button. Place immediately before </body>. -->
 <style id="dbf-arena-return-style">
   #dbf-return-to-game[hidden]{display:none!important}

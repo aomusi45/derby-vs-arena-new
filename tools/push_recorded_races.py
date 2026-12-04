@@ -9,6 +9,8 @@ Never re-run the race simulation on a push conflict.
 from __future__ import annotations
 
 import json
+import argparse
+from replay_history import REPLAY_MS, merge_history
 import subprocess
 import sys
 import time
@@ -16,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SLOT_MS = 1_200_000
-DAY_MS = 86_400_000
+DAY_MS = REPLAY_MS
 PAPER_MS = 30_000
 MAX_RETRIES = 6
 
@@ -110,14 +112,20 @@ def entry_summary_from(raw: dict) -> dict | None:
 
 
 def integrate(generated: dict[int, tuple[dict, bytes]], now_ms: int,
-              generated_summary: dict | None = None) -> tuple[int, int]:
+              generated_summary: dict | None = None, accounted: dict | None = None) -> tuple[int, int]:
     """Merge generated slots and summary. Newest aggregate wins; remote wins race ties."""
     current_raw = json.loads((ROOT / 'race_playlist.json').read_text(encoding='utf-8'))
     current = manifest_rows(current_raw)
-    records = {slot: row for slot, row in current.items() if not expired(row, now_ms)}
+    # Only the final push, after successful ledger/consumption/award stages, may prune.
+    # Exact snapshot equality prevents deleting a concurrently added or changed race.
+    removed = [row for slot, row in current.items() if accounted is not None
+               and accounted.get(slot) == row and expired(row, now_ms)]
+    removed_slots = {row['slot'] for row in removed}
+    records = {slot: row for slot, row in current.items() if slot not in removed_slots}
+    history = merge_history(ROOT, removed, now_ms)
     added = 0
     for slot, (row, data) in generated.items():
-        if slot in records or expired(row, now_ms):
+        if slot in records or slot in removed_slots:
             # A concurrent runner has already published this slot. Keep that
             # recorded replay and its results, never replace it with a rerun.
             continue
@@ -125,8 +133,7 @@ def integrate(generated: dict[int, tuple[dict, bytes]], now_ms: int,
         (ROOT / row['file']).write_bytes(data)
         records[slot] = row
         added += 1
-    if len(records) > 160:
-        raise ValueError('保存可能な24時間分のレース記録を超えています')
+
     keep = {row['file'] for row in records.values()}
     for row in records.values():
         if not (ROOT / row['file']).is_file():
@@ -137,6 +144,8 @@ def integrate(generated: dict[int, tuple[dict, bytes]], now_ms: int,
         if path.relative_to(ROOT).as_posix() not in keep:
             path.unlink()
     manifest = {'version': 2, 'records': [records[k] for k in sorted(records)]}
+    if history:
+        manifest['selectionHistory'] = history
     remote_summary = entry_summary_from(current_raw)
     winner = remote_summary
     if generated_summary is not None and (remote_summary is None or
@@ -167,6 +176,10 @@ def board_snapshot() -> bytes | None:
 
 def main() -> None:
     # Take the only snapshot before any hard reset of the temporary CI checkout.
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--prune-accounted', action='store_true')
+    args = parser.parse_args()
+    accounted = load_manifest() if args.prune_accounted else None
     generated = snapshot_generated()
     generated_board = board_snapshot()
     # Capture the aggregate BEFORE reset --hard clears runner-generated files.
@@ -182,14 +195,14 @@ def main() -> None:
         # reset the remote branch, nor use --force.
         git('reset', '--hard', 'origin/main')
         git('clean', '-fd', '--', 'races/')
-        added, count = integrate(generated, int(time.time() * 1000), generated_summary)
+        added, count = integrate(generated, int(time.time() * 1000), generated_summary, accounted)
         if generated_board is not None:
             (ROOT/'weekly_awards.json').write_bytes(generated_board)
         git('add', '-A', '--', 'race_playlist.json', 'races/', 'weekly_awards.json')
         if git('diff', '--cached', '--quiet', check=False).returncode == 0:
             print(f'Published data already current ({count} records, {added} new).', flush=True)
             return
-        git('commit', '-m', 'Official VS scheduled G1 record and 24h retention')
+        git('commit', '-m', 'Official VS scheduled G1 record and 2h retention')
         pushed = git('push', 'origin', 'HEAD:main', check=False)
         if pushed.returncode == 0:
             print(f'Race records published ({added} new, {count} retained) on attempt {attempt}.', flush=True)

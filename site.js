@@ -1,7 +1,7 @@
 /* DBF official VS arena: 20-minute status and delayed results. No live or archive viewer. */
 (()=>{
   'use strict';
-  const SLOT_MS=20*60*1000, DAY_MS=24*60*60*1000, PAPER_MS=30000;
+  const SLOT_MS=20*60*1000, DAY_MS=2*60*60*1000, PAPER_MS=30000;
   const $=id=>document.getElementById(id);
   const state={catalog:[],records:[],error:'',manifestLast:0,listLast:0,lastJSTDate:'',refreshing:false};
   const slotAt=time=>Math.floor(time/SLOT_MS);
@@ -11,7 +11,7 @@
   const countdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${two(Math.floor(s/60))}:${two(s%60)}`};
   const yen=n=>new Intl.NumberFormat('ja-JP').format(n)+'円';
   const fileSafe=f=>typeof f==='string' && /^races\/[0-9]+\.json(?:\.gz)?$/.test(f);
-  // Old 10-minute records stay available for their original 24-hour retention period.
+  // All replay intervals use the same two-hour retention.
   const slotStartMs=meta=>meta.slot*((meta.intervalMinutes||10)*60000);
   const completedAt=meta=>slotStartMs(meta)+PAPER_MS+meta.durationMs;
   const publishAt=meta=>slotStartMs(meta)+((meta.intervalMinutes||10)*60000);

@@ -1,4 +1,4 @@
-/* V10 display-only personal weekly results + standings and 24-hour replay filter.
+/* V10 display-only personal weekly results + standings and 2-hour replay filter.
  * Prize/rank derives from the same official weekly Firestore summary as TOP10.
  * Owner identity derives from the signed-in profile in registration.js.
  * No Firebase UID, horse data or tokens are published or stored here.
@@ -9,7 +9,7 @@
   const horse=$('vs-my-week-horse'),prize=$('vs-my-week-prize'),rank=$('vs-my-week-rank');
   const note=$('vs-my-week-note'),weekResults=$('vs-my-week-results'),button=$('vs-my-races-toggle'),list=$('vs-my-races-list');
   if(!horse||!prize||!rank||!note||!weekResults||!button||!list)return;
-  const SLOT_MS=1200000,DAY_MS=86400000,DELAY_MS=30000;
+  const SLOT_MS=1200000,DAY_MS=7200000,DELAY_MS=30000;
   const yen=n=>new Intl.NumberFormat('ja-JP').format(n)+'円';
   const traits=row=>['牡','牝','セ'].includes(row?.sex)&&
     Number.isInteger(row?.age)&&row.age>=2&&row.age<=8?'（'+row.sex+'・'+row.age+'歳）':'';
@@ -95,7 +95,7 @@
     if(!rows.length){
       weekResults.textContent='今週の出走レース結果はまだありません。';return;
     }
-    // Current week's results survive the regular 24-hour replay cleanup.
+    // Current week's results survive the regular 2-hour replay cleanup.
     // Attach a replay only while the original race file is still retained.
     for(const row of rows){
       const item=document.createElement('div');item.className='vs-my-week-result';
@@ -119,7 +119,7 @@
       }else{
         const expired=document.createElement('span');
         expired.className='vs-my-week-result-expired';
-        expired.textContent='リプレイは公開後24時間以内のみ再生できます。';
+        expired.textContent='リプレイは公開後2時間以内のみ再生できます。';
         item.append(expired);
       }
       weekResults.append(item);
@@ -133,7 +133,7 @@
     }
     const rows=myRaces(manifest.records,id.ownerName,Date.now());
     if(!rows.length){
-      list.textContent='直近24時間に公開された、ご自身の馬の出走レースはありません。';return;
+      list.textContent='直近2時間に公開された、ご自身の馬の出走レースはありません。';return;
     }
     for(const {meta,result} of rows){
       const item=document.createElement('div');item.className='vs-my-race-item';

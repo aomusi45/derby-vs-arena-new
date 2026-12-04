@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record one official G1 in Chromium and publish a 24-hour schedule manifest.
+"""Record one official G1 in Chromium and publish a two-hour replay manifest.
 
 The *existing* DBF physics and replay code run in a temporary derived page;
 only the selected race's name/course metadata are substituted. If recording
@@ -443,12 +443,12 @@ def metadata_for(record: dict, card: dict, slot: int) -> dict:
 
 
 def has_expired(row: dict, at_ms: int) -> bool:
-    # Preserve the 24-hour retention of existing 10-minute records after the changeover.
+    # Replay expiry is two hours; backfill window remains independently 24 hours.
     interval = int(row.get('intervalMinutes', 10))
     if interval not in (10, 15, 20):
         raise ValueError('記録の開催間隔が不正です')
     completed = row['slot'] * interval * 60_000 + PAPER_MS + row['durationMs']
-    return completed + DAY_MS <= at_ms
+    return completed + 7_200_000 <= at_ms
 
 
 def public_registration_summary(entries: list[dict], catalog: dict,
@@ -487,7 +487,8 @@ def publish_record(record: dict | None, card: dict | None, slot: int, now_ms: in
     current = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.exists() else {'version': 2,'records': []}
     if current.get('version') != 2:
         raise ValueError('旧版のレース一覧は使用できません')
-    records = [r for r in current.get('records', []) if not has_expired(r, now_ms)]
+    # V27: never remove unaccounted records before the final successful push.
+    records = list(current.get('records', []))
     if record is not None:
         if card is None:
             raise ValueError('レース条件が必要です')
@@ -503,9 +504,10 @@ def publish_record(record: dict | None, card: dict | None, slot: int, now_ms: in
         records = [r for r in records if r['slot'] != slot]
         records.append(metadata_for(record, card, slot))
     records.sort(key=lambda x: x['slot'])
-    if len(records) > 160:
-        raise ValueError('保存期間を超える記録が残っています')
+
     manifest = {'version': 2, 'records': records}
+    if current.get('selectionHistory'):
+        manifest['selectionHistory'] = current['selectionHistory']
     # Preserve the previous valid snapshot if Firebase is temporarily unreachable.
     snapshot = current.get('registrationSummary')
     if registered is not None and catalog is not None and registered_at_ms is not None:
@@ -544,9 +546,10 @@ def pending_record_slots(now_ms: int, catalog: dict, records: list[dict]) -> lis
     A repeated/late workflow is idempotent and will not overwrite valid races.
     """
     primary = scheduled_slot(now_ms)
+    from replay_history import load_history
     valid = {row['slot'] for row in records
-             if row.get('intervalMinutes') == 20 and
-             (ROOT / row['file']).is_file() and not has_expired(row, now_ms)}
+             if row.get('intervalMinutes') == 20 and (ROOT / row['file']).is_file()}
+    valid.update(row['slot'] for row in load_history(ROOT, now_ms) if row.get('intervalMinutes') == 20)
     anchor = int(datetime.fromisoformat(catalog['cycleStartsAt']).timestamp()*1000)//SLOT_MS
     old_ends = [r['slot']*15*60_000+15*60_000 for r in records if r.get('intervalMinutes')==15]
     earliest = max(anchor, (now_ms-DAY_MS+SLOT_MS-1)//SLOT_MS, (max(old_ends)+SLOT_MS-1)//SLOT_MS if old_ends else 0)
@@ -634,7 +637,7 @@ async def main() -> None:
     initialize_v21_reset(token,json.loads((ROOT/'race_playlist.json').read_text(encoding='utf-8'))['records'])
     cutoff=reset_cutoff(token)
     if not slots:
-        print('Current race already recorded; checking 24-hour retention.', flush=True)
+        print('Current race already recorded; checking replay retention.', flush=True)
         print('Remaining records:', publish_record(None,None,scheduled_slot(now_ms),now_ms,
               registered,catalog,registered_at_ms), flush=True)
         return

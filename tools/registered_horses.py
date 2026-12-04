@@ -267,7 +267,10 @@ def choose(entries: list[dict], card: dict, slot: int, published: list[dict], us
     slot_start_ms = slot * 1_200_000
     target_day = datetime.fromtimestamp(slot_start_ms/1000, timezone.utc).astimezone(JST).date()
     already_raced_today = set()
-    for meta in published:
+    from pathlib import Path
+    from replay_history import load_history
+    history = load_history(Path(__file__).resolve().parents[1], int(datetime.now(timezone.utc).timestamp()*1000))
+    for meta in [*published, *history]:
         if (meta.get('name') != card.get('name') or meta.get('intervalMinutes') not in (15, 20) or
                 type(meta.get('slot')) is not int):
             continue
