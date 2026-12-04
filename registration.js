@@ -100,10 +100,6 @@
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name));
     return [...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('').slice(0,24);
   };
-  const bookedSameG1=(slot)=>{
-    const card=slotCard(slot);
-    return !!card&&[...bookedSlots].some(other=>slotCard(other)?.name===card.name);
-  };
   const bookingAvailable=()=>!!savedHorse&&savedHorse.appearances<20&&
     validOwner(reservedOwnerName)&&isGoogle()&&ready&&bookingsLoaded&&hasEntryConsent();
   function renderTodayBookings(){
@@ -137,14 +133,12 @@
       const btn=document.createElement('button');btn.type='button';
       const blocked=raceEligibility(savedHorse,card);
       const booked=bookedSlots.has(slot);
-      const sameRace=bookedSameG1(slot);
       const closed=now>=ms-7*60*1000;
       if(booked)btn.textContent='予約済み';
-      else if(sameRace)btn.textContent='同GⅠ予約済み';
       else if(blocked)btn.textContent='登録不可';
       else if(closed)btn.textContent='受付終了';
       else btn.textContent='出走予約';
-      btn.disabled=booked||sameRace||!!blocked||closed||bookingBusy||busy||!bookingAvailable();
+      btn.disabled=booked||!!blocked||closed||bookingBusy||busy||!bookingAvailable();
       btn.title=blocked||'';
       btn.addEventListener('click',()=>reserveOneSlot(slot,card.name));
       row.append(meta,btn);bookingList.append(row);n++;
@@ -520,12 +514,11 @@
     submit.disabled=busy||bookingBusy||authPending||!newHorse||!chosen||!workerReady()||!hasEntryConsent();
     const needsWeek=savedHorse&&savedHorse.weekIndex!==currentWeek();
     const capFull=weeklyCheckedIndex===currentWeek()&&weeklyRegistered>=120&&needsWeek;
-    const sameG1Applied=bookingsLoaded&&bookedSameG1(nextSlot());
-    const wasApplied=!!ownRegistration||!!savedHorse?.registered||bookedSlots.has(nextSlot())||sameG1Applied;
+    const wasApplied=!!ownRegistration||!!savedHorse?.registered||bookedSlots.has(nextSlot());
     const blocked= savedHorse?raceEligibility(savedHorse,slotCard(nextSlot())):'';
     raceSubmit.disabled=busy||bookingBusy||authPending||!ready||!hasOwner||!savedHorse||completed||
       !workerReady()||!bookingsLoaded||!acceptingNow()||wasApplied||capFull||!!blocked||!hasEntryConsent();
-    raceSubmit.textContent=!bookingsLoaded?'予約状況を確認中':sameG1Applied?'同GⅠは本日登録済み':wasApplied?'予約・登録済み':
+    raceSubmit.textContent=!bookingsLoaded?'予約状況を確認中':wasApplied?'予約・登録済み':
       !acceptingNow()?'受付時間外':
       capFull?'週間枠が満員':blocked?'登録不可':'このレースに登録';
     const hint=$('vs-entry-race-hint');
@@ -789,7 +782,7 @@
     if(!hasEntryConsent()){say('大会参加規約・注意事項に同意してください。');return;}
     if(!isGoogle()||busy||!savedHorse||savedHorse.appearances>=20||!acceptingNow())return;
     if(!bookingsLoaded){say('当日の予約記録を確認中です。再度お試しください。');return;}
-    if(bookedSameG1(nextSlot())){say('このGⅠは本日すでに予約・登録済みです。開催時刻を変えても再登録できません。');updateSubmit();return;}
+
     const blocked=raceEligibility(savedHorse,slotCard(nextSlot()));
     if(blocked){say('このレースには登録できません：'+blocked);updateSubmit();return;}
     busy=true;updateSubmit();say('保存済みの愛馬でレースへの申込みを処理中…');

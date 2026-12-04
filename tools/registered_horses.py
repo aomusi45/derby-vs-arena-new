@@ -263,20 +263,8 @@ def unique_horse_count(entries: list[dict]) -> int:
 
 
 def choose(entries: list[dict], card: dict, slot: int, published: list[dict], usage: dict | None = None) -> list[dict]:
-    """One entry/slot; lifetime <=20; G1 <=2, using permanent Firestore receipts."""
+    """One entry/slot; lifetime <=20; G1 <=3, using permanent Firestore receipts."""
     slot_start_ms = slot * 1_200_000
-    target_day = datetime.fromtimestamp(slot_start_ms/1000, timezone.utc).astimezone(JST).date()
-    already_raced_today = set()
-    from pathlib import Path
-    from replay_history import load_history
-    history = load_history(Path(__file__).resolve().parents[1], int(datetime.now(timezone.utc).timestamp()*1000))
-    for meta in [*published, *history]:
-        if (meta.get('name') != card.get('name') or meta.get('intervalMinutes') not in (15, 20) or
-                type(meta.get('slot')) is not int):
-            continue
-        raced_day = datetime.fromtimestamp(meta['slot']*meta['intervalMinutes']*60, timezone.utc).astimezone(JST).date()
-        if raced_day == target_day:
-            already_raced_today.update(k for k in meta.get('horseKeys', []) if isinstance(k,str))
     used_receipts = set()
     used_horse_before = {}
     for meta in published:
@@ -299,8 +287,6 @@ def choose(entries: list[dict], card: dict, slot: int, published: list[dict], us
         if row.get('legacyWithoutWeek'):
             continue
         ident = row['registrationId']
-        if row['horseKey'] in already_raced_today:
-            continue
         state = (usage or {}).get(row['horseKey'])
         # No ledger access = fail closed for real entries. A passing empty map
         # explicitly says there are no past completed appearances.
@@ -310,7 +296,7 @@ def choose(entries: list[dict], card: dict, slot: int, published: list[dict], us
         g1_code = hashlib.sha256(card['name'].encode()).hexdigest()[:24]
         if row.get('reservedSlot') is not None and row.get('reservedRaceCode')!=g1_code:
             continue
-        if state['count']>=20 or state.get('g1Counts',{}).get(g1_code,0)>=2:
+        if state['count']>=20 or state.get('g1Counts',{}).get(g1_code,0)>=3:
             continue
         # V28: validate age and sex again at final drawing, never trust UI/Worker alone.
         runner=row.get('runner',{})
