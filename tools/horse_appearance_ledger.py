@@ -146,6 +146,47 @@ def load_usage():
     return counts
 
 
+def completed_receipts(token, events):
+    """Batch-read both receipts; only skip events with both exact receipts."""
+    expected={}
+    for slot,key,race_name in events:
+        if not isinstance(race_name,str) or not race_name or len(race_name)>100:
+            raise ValueError("レース名が不正です")
+        event_id=hashlib.sha256(f'{slot}|{key}'.encode()).hexdigest()
+        code=hashlib.sha256(race_name.encode()).hexdigest()[:24]
+        for collection in ('vs_appearance_receipts','vs_g1_backfill_receipts'):
+            expected[f'{BASE}/{collection}/{event_id}']=(slot,key,code,collection)
+    found=set()
+    names=list(expected)
+    for offset in range(0,len(names),100):
+        batch=names[offset:offset+100]
+        req=Request(REST+f'projects/{PROJECT}/databases/(default)/documents:batchGet',
+            data=json.dumps({'documents':batch}).encode(),method='POST',
+            headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+        with urlopen(req,timeout=30) as resp: rows=json.load(resp)
+        returned=set()
+        for row in rows:
+            doc=row.get('found')
+            name=doc['name'] if doc else row.get('missing')
+            if name not in batch or name in returned:
+                raise RuntimeError('Firestore receipt response mismatch')
+            returned.add(name)
+            if doc:
+                slot,key,code,collection=expected[name]
+                f=doc.get('fields',{})
+                if (f.get('horseKey',{}).get('stringValue')!=key or
+                    f.get('slot',{}).get('integerValue')!=str(slot) or
+                    (collection=='vs_g1_backfill_receipts' and
+                     f.get('raceCode',{}).get('stringValue')!=code)):
+                    raise RuntimeError('Firestore receipt contents mismatch')
+                found.add(name)
+        if returned!=set(batch):
+            raise RuntimeError('Firestore receipt response incomplete')
+    return {(slot,key) for slot,key,_ in events
+            if all(f'{BASE}/{c}/'+hashlib.sha256(f'{slot}|{key}'.encode()).hexdigest() in found
+                   for c in ('vs_appearance_receipts','vs_g1_backfill_receipts'))}
+
+
 def main():
     secret=os.environ.get('FIREBASE_SERVICE_ACCOUNT_JSON','').strip()
     if not secret:raise ValueError('FIREBASE_SERVICE_ACCOUNT_JSONが必要です（出走回数確認は省略不可）')
@@ -153,7 +194,12 @@ def main():
     if manifest.get('version')!=2:raise ValueError('開催記録の形式が不正です')
     token=registered_horses._access_token(secret)
     added=0;existing=0
-    for slot,key,race_name in appearances(manifest.get('records',[])):
+    events=list(appearances(manifest.get('records',[])))
+    completed=completed_receipts(token,events)
+    for slot,key,race_name in events:
+        if (slot,key) in completed:
+            existing+=1
+            continue
         if count_commit(token,slot,key,race_name):added+=1
         else:existing+=1
     print(f'Completed-horse appearances: added={added}, already-counted={existing}',flush=True)
