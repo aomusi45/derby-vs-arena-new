@@ -187,21 +187,78 @@ def completed_receipts(token, events):
                    for c in ('vs_appearance_receipts','vs_g1_backfill_receipts'))}
 
 
+
+def race_marker(slot, events):
+    # Include the exact registered-horse set and race names, not just the slot.
+    digest=hashlib.sha256(json.dumps(sorted(events),ensure_ascii=False,
+        separators=(',',':')).encode()).hexdigest()
+    return f'{BASE}/vs_appearance_completed_races/{slot}_{digest}'
+
+
+def completed_races(token, groups):
+    names={race_marker(slot,events):slot for slot,events in groups.items()}
+    done=set()
+    paths=list(names)
+    for offset in range(0,len(paths),100):
+        batch=paths[offset:offset+100]
+        req=Request(REST+f'projects/{PROJECT}/databases/(default)/documents:batchGet',
+            data=json.dumps({'documents':batch}).encode(),method='POST',
+            headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+        with urlopen(req,timeout=30) as resp: rows=json.load(resp)
+        returned=set()
+        for row in rows:
+            doc=row.get('found')
+            name=doc['name'] if doc else row.get('missing')
+            if name not in batch or name in returned:
+                raise RuntimeError('Race marker response mismatch')
+            returned.add(name)
+            if doc:
+                slot=names[name]
+                if doc.get('fields',{}).get('slot',{}).get('integerValue')!=str(slot):
+                    raise RuntimeError('Race marker contents mismatch')
+                done.add(slot)
+        if returned!=set(batch):raise RuntimeError('Race marker response incomplete')
+    return done
+
+
+def mark_race(token,slot,events):
+    name=race_marker(slot,events)
+    # Deterministic idempotent write; only called after all receipts are confirmed.
+    req=Request(REST+f'projects/{PROJECT}/databases/(default)/documents:commit',
+        data=json.dumps({'writes':[{'update':{'name':name,'fields':{
+            'slot':{'integerValue':str(slot)},'version':{'integerValue':'1'}}}}]}).encode(),
+        method='POST',headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+    with urlopen(req,timeout=30) as resp: result=json.load(resp)
+    if len(result.get('writeResults',[]))!=1:raise RuntimeError('Race marker write incomplete')
+
+
+def reconcile(token,events):
+    groups={}
+    for event in events:
+        groups.setdefault(event[0],[]).append(event)
+    done=completed_races(token,groups)
+    pending=[event for slot in sorted(groups) if slot not in done for event in groups[slot]]
+    completed=completed_receipts(token,pending)
+    added=0;existing=sum(len(groups[slot]) for slot in done)
+    for slot in sorted(groups):
+        if slot in done:continue
+        for _,key,race_name in groups[slot]:
+            if (slot,key) in completed:existing+=1
+            elif count_commit(token,slot,key,race_name):added+=1
+            else:existing+=1
+        mark_race(token,slot,groups[slot])
+    print(f'Completed-horse appearances: added={added}, already-counted={existing}, skipped-races={len(done)}',flush=True)
+
+
 def main():
     secret=os.environ.get('FIREBASE_SERVICE_ACCOUNT_JSON','').strip()
     if not secret:raise ValueError('FIREBASE_SERVICE_ACCOUNT_JSONが必要です（出走回数確認は省略不可）')
     manifest=json.loads((ROOT/'race_playlist.json').read_text(encoding='utf-8'))
     if manifest.get('version')!=2:raise ValueError('開催記録の形式が不正です')
-    token=registered_horses._access_token(secret)
-    added=0;existing=0
     events=list(appearances(manifest.get('records',[])))
-    completed=completed_receipts(token,events)
-    for slot,key,race_name in events:
-        if (slot,key) in completed:
-            existing+=1
-            continue
-        if count_commit(token,slot,key,race_name):added+=1
-        else:existing+=1
-    print(f'Completed-horse appearances: added={added}, already-counted={existing}',flush=True)
+    if not events:
+        print('No registered-horse appearances to reconcile.',flush=True)
+        return
+    reconcile(registered_horses._access_token(secret),events)
 
 if __name__=='__main__':main()
