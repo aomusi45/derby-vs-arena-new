@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1496922,
-      "intervalMinutes": 20,
-      "name": "マイルチャンピオンシップ",
-      "horseKeys": []
-    },
-    {
       "slot": 1496923,
       "intervalMinutes": 20,
       "name": "ジャパンカップ",
@@ -1927,9 +1921,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796392486809,
-    "nextSlot": 1496994,
+    "asOfMs": 1796393365592,
+    "nextSlot": 1496995,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
