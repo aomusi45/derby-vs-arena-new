@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1497021,
-      "intervalMinutes": 20,
-      "name": "オークス",
-      "horseKeys": []
-    },
-    {
       "slot": 1497022,
       "intervalMinutes": 20,
       "name": "日本ダービー",
@@ -1917,9 +1911,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796511295174,
-    "nextSlot": 1497093,
+    "asOfMs": 1796512162292,
+    "nextSlot": 1497094,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
