@@ -163,6 +163,11 @@ def list_docs(token,path):
     return out
 
 
+def active_com_careers(token):
+    # Include zero-count rows: lastSlot prevents replaying completed cycles.
+    return list_docs(token,'vs_com_career10')
+
+
 def commit(token,writes):
     if len(writes)>500:raise ValueError('too many writes')
     return request(token,f'projects/{PROJECT}/databases/(default)/documents:commit',{'writes':writes})
@@ -193,13 +198,13 @@ def race_rows(meta):
 
 
 def update_com(token,row,slot,race_name,top_two):
-    """Advance one COM's persistent 20-start cycle, independent of JST weeks.
+    """Advance one COM's persistent 10-start cycle, independent of JST weeks.
 
     The caller atomically commits this write with its weekly-board update and
     create-only race receipt.  A completed block is passed to the weekly board
     BEFORE the live counter/prize is reset to zero.
     """
-    path='vs_com_career/'+row['rankingId']
+    path='vs_com_career10/'+row['rankingId']
     previous=doc_get(token,path)
     raw=previous.get('fields',{}) if previous else {}
     last_slot=int(raw.get('lastSlot',{}).get('integerValue','0')) * int(raw.get('lastSlotInterval',{}).get('integerValue','15')) // 20
@@ -216,29 +221,29 @@ def update_com(token,row,slot,race_name,top_two):
         total=int(raw.get('totalStarts',{}).get('integerValue','0'))
         maps=raw.get('cyclePlaces',{}).get('mapValue',{}).get('fields',{})
         places={f'p{i}':int(maps.get(f'p{i}',{}).get('integerValue','0')) for i in range(1,6)}
-        if not 0<=count<20 or earned<0 or total<count or any(n<0 for n in places.values()):
-            raise ValueError('COM馬の20戦区切りの記録が不正です')
+        if not 0<=count<10 or earned<0 or total<count or any(n<0 for n in places.values()):
+            raise ValueError('COM馬の10戦区切りの記録が不正です')
         history=read_history(raw.get('cycleRaceResults'))
         if len(history)>count:raise ValueError('COM馬の戦歴件数が出走数を超えています')
         extra={}
     else:
         # Old builds did not preserve prize for the unfinished lifetime block.
         # Its exact amount cannot be reconstructed after the 24h replay expiry.
-        # Start a fresh, honest 20-start block, preserving old starts for audit.
+        # Start a fresh, honest 10-start block, preserving old starts for audit.
         old_count=int(raw.get('count',{}).get('integerValue','0'))
         if old_count<0:raise ValueError('COM馬の旧出走回数が不正です')
         count=earned=0
         total=old_count
         places={f'p{i}':0 for i in range(1,6)}
         history=[]
-        extra={'legacyStartsAtCom20Migration':old_count}
+        extra={'legacyStartsAtCom10Migration':old_count}
     count+=1
     history.append(race_history_entry(slot,race_name,row,top_two))
-    if len(history)>20:raise ValueError('COM馬の20戦内訳が上限を超えました')
+    if len(history)>10:raise ValueError('COM馬の10戦内訳が上限を超えました')
     earned+=row['prizeYen']
     if 1<=row['place']<=5:
         places[f'p{row["place"]}']+=1
-    completed=earned if count==20 else None
+    completed=earned if count==10 else None
     completed_places=places.copy() if completed is not None else None
     completed_results=history.copy() if completed is not None else None
     if completed is not None:
@@ -257,50 +262,50 @@ def update_com(token,row,slot,race_name,top_two):
 
 
 def com_weekly_write(token,path,row,week,completed,completed_places,cycle_starts,completed_results):
-    """Only completed 20-start blocks may earn COM ranking money.
+    """Only completed 10-start blocks may earn COM ranking money.
 
     Per-week best completed block wins; active partial blocks stay out of the
-    standings. Cycles themselves persist in vs_com_career across Mondays.
+    standings. Cycles themselves persist in vs_com_career10 across Mondays.
     """
     previous=doc_get(token,path)
     f=previous.get('fields',{}) if previous else {}
     if previous and f.get('rankingId',{}).get('stringValue') not in ('',row['rankingId']):
         raise ValueError('COM馬IDが既存の週間賞金記録と不一致です')
     version=int(f.get('comPrizeVersion',{}).get('integerValue','0'))
-    if version in (1,2):
-        best=int(f.get('comBest20PrizeYen',{}).get('integerValue','0'))
+    if version==4:
+        best=int(f.get('comBest10PrizeYen',{}).get('integerValue','0'))
         if best<0:raise ValueError('COM馬の完成ブロック賞金が不正です')
         blocks=int(f.get('comCompletedBlocks',{}).get('integerValue',
-                   '1' if best>0 else '0')) if version==2 else (1 if best>0 else 0)
-        best_map=f.get('comBest20Places',{}).get('mapValue',{}).get('fields',{})
+                   '1' if best>0 else '0')) if version==4 else (1 if best>0 else 0)
+        best_map=f.get('comBest10Places',{}).get('mapValue',{}).get('fields',{})
         best_places={f'p{i}':int(best_map.get(f'p{i}',{}).get('integerValue','0')) for i in range(1,6)}
     else:
-        # Legacy weekly total is NOT a verified 20-race block. Only an exact
-        # 20-start record can be safely imported as one completed block.
-        old_starts=0 if version==3 else int(f.get('starts',{}).get('integerValue','0'))
+        # Legacy weekly total is NOT a verified 10-race block. Only an exact
+        # 10-start record can be safely imported as one completed block.
+        old_starts=0
         old_sum=int(f.get('prizeYen',{}).get('integerValue','0'))
         if old_starts<0 or old_sum<0:raise ValueError('COM馬の旧週間記録が不正です')
-        best=old_sum if old_starts==20 else 0
-        blocks=1 if old_starts==20 else 0
+        best=old_sum if old_starts==10 else 0
+        blocks=1 if old_starts==10 else 0
         best_places={f'p{i}':0 for i in range(1,6)}
-    best_results=read_history(f.get('comBest20RaceResults'))
+    best_results=read_history(f.get('comBest10RaceResults')) if version==4 else []
     if blocks<0 or any(n<0 for n in best_places.values()):
         raise ValueError('COM馬の完成ブロック情報が不正です')
     if completed is not None:
         if completed<0 or not isinstance(completed_places,dict):
-            raise ValueError('COM馬の20戦完了情報が不正です')
+            raise ValueError('COM馬の10戦完了情報が不正です')
         blocks+=1
-        if completed>best or (completed==best and tuple(completed_places.values())>tuple(best_places.values())):
+        if blocks==1 or completed>best or (completed==best and tuple(completed_places.values())>tuple(best_places.values())):
             best=completed
             best_places=completed_places.copy()
             best_results=completed_results.copy() if completed_results is not None else []
     data={'horseName':row['horseName'],'ownerName':row['ownerName'],
           'isCom':True,'weekStart':week,'rankingId':row['rankingId'],
-          'starts':20 if blocks else 0,'prizeYen':best,
-          'comPrizeVersion':2,'comCompletedBlocks':blocks,
+          'starts':10 if blocks else 0,'prizeYen':best,
+          'comPrizeVersion':4,'comCompletedBlocks':blocks,
           'comCycleStarts':cycle_starts,
-          'comBest20PrizeYen':best,'comBest20Places':best_places,
-          'comBest20RaceResults':best_results}
+          'comBest10PrizeYen':best,'comBest10Places':best_places,
+          'comBest10RaceResults':best_results}
     # Old partial-block fields are intentionally deleted, not used for ranking.
     old_fields=['comBlockStarts','comBlockPrizeYen','comLegacyStarts',
                 'comLegacyTotalYen','comLegacyIncomplete','places','raceResults']
@@ -414,7 +419,7 @@ def initialize_v21_reset(token,records):
             targets.extend(list_docs(token,'vs_weekly_horses/'+week+'/horses'))
         page=data.get('nextPageToken')
         if not page:break
-    for collection in ('vs_weekly_awards','vs_weekly_award_index','vs_com_career','vs_champion_horse_archives'):
+    for collection in ('vs_weekly_awards','vs_weekly_award_index','vs_com_career10','vs_champion_horse_archives'):
         targets.extend(list_docs(token,collection))
     for i in range(0,len(targets),300):
         commit(token,[{'delete':d['name']} for d in targets[i:i+300]])
@@ -473,7 +478,8 @@ def commit_race(token,meta,receipts=None,cutoff=0):
             if com_update is None:
                 continue  # Already credited in persistent COM career; no double payment.
             career,completed,completed_places,cycle_starts,completed_results=com_update
-            writes.append(com_weekly_write(token,path,row,week,completed,completed_places,cycle_starts,completed_results))
+            if completed is not None:
+                writes.append(com_weekly_write(token,path,row,week,completed,completed_places,cycle_starts,completed_results))
             writes.append(career)
             continue
         current={'horseName':row['horseName'],'ownerName':row['ownerName'],'isCom':False,
@@ -498,27 +504,24 @@ def commit_race(token,meta,receipts=None,cutoff=0):
 
 
 def ranking(token,week):
-    docs=list_docs(token,f'vs_weekly_horses/{week}/horses')
+    # Do not fetch legacy COM20 standings during routine ranking refresh.
+    docs=[]
+    for field,value in [('isCom',{'booleanValue':False}),('comPrizeVersion',{'integerValue':'4'})]:
+        query={'structuredQuery':{'from':[{'collectionId':'horses'}],
+            'where':{'fieldFilter':{'field':{'fieldPath':field},'op':'EQUAL','value':value}}}}
+        rows=request(token,BASE+f'/vs_weekly_horses/{week}:runQuery',query)
+        docs.extend(r['document'] for r in rows if 'document' in r)
     result=[]
     for doc in docs:
         f=doc.get('fields',{})
         identity=f.get('rankingId',{}).get('stringValue','')
         com=identity.startswith('c_')
         if com:
-            version=int(f.get('comPrizeVersion',{}).get('integerValue','0'))
-            if version not in (1,2):
-                # Unknown old COM sums may contain incomplete 20-race cycles.
-                continue
-            best=int(f.get('comBest20PrizeYen',{}).get('integerValue','0'))
-            if best<0:raise ValueError('COM馬の確定賞金が不正です')
-            if version==2:
-                blocks=int(f.get('comCompletedBlocks',{}).get('integerValue','0'))
-                if blocks<1:continue
-            elif best==0:
-                continue
-            prizes=best
-            starts=20  # show the completed 20-race set, never lifetime totals
-            p=f.get('comBest20Places',{}).get('mapValue',{}).get('fields',{})
+            if int(f.get('comPrizeVersion',{}).get('integerValue','0'))!=4:continue
+            if int(f.get('comCompletedBlocks',{}).get('integerValue','0'))<1:continue
+            prizes=int(f.get('comBest10PrizeYen',{}).get('integerValue','0'))
+            starts=10
+            p=f.get('comBest10Places',{}).get('mapValue',{}).get('fields',{})
         else:
             prizes=int(f.get('prizeYen',{}).get('integerValue','0'))
             starts=int(f.get('starts',{}).get('integerValue','0'))
@@ -528,7 +531,7 @@ def ranking(token,week):
         if any(n<0 for n in counts):raise ValueError('着順記録の数値が不正です')
         # COM: best completed 20-start block only. Player: this week's official starts.
         # Older blocks without a saved per-race breakdown remain intentionally partial.
-        race_results=read_history(f.get('comBest20RaceResults' if com else 'raceResults'))
+        race_results=read_history(f.get('comBest10RaceResults' if com else 'raceResults'))
         result.append({'horseName':f['horseName']['stringValue'],
             'ownerName':f['ownerName']['stringValue'],'prizeYen':prizes,
             'rankingId':identity,'starts':starts,'places':counts,

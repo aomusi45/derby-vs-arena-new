@@ -590,7 +590,7 @@ def blocked_com_names(card,existing,careers,cutoff,slot):
             if meta['slot']<=item[1]:continue
             item[3].add(meta['name'])
             item[2]+=1
-            if item[2]==20 and not backfill:
+            if item[2]==10 and not backfill:
                 item[2]=0;item[3].clear()
     return sorted({item[0] for item in state.values() if card['name'] in item[3]})
 
@@ -630,7 +630,7 @@ async def main() -> None:
                   repr(error),flush=True)
     else:
         print('VS registration: secret missing; aggregate count unavailable.',flush=True)
-    from weekly_awards import initialize_v21_reset,reset_cutoff,list_docs
+    from weekly_awards import initialize_v21_reset,reset_cutoff,active_com_careers
     secret=os.getenv('FIREBASE_SERVICE_ACCOUNT_JSON','').strip()
     if not secret:raise RuntimeError('V21 COM restriction requires Firebase credentials')
     token=registered_horses._access_token(secret)
@@ -651,7 +651,8 @@ async def main() -> None:
             usage=horse_appearance_ledger.load_usage() if registered else {}
             entrants = registered_horses.choose(registered or [],card,slot,existing,usage)
             print('Registered entrants for',card['name'],':',len(entrants),flush=True)
-            blocked=blocked_com_names(card,existing,list_docs(token,'vs_com_career'),cutoff,slot)
+            blocked=(blocked_com_names(card,existing,active_com_careers(token),cutoff,slot)
+                     if card['name'] in RESTRICTED_COM_RACES else [])
             if args.record_file:
                 record = json.loads(args.record_file.read_text(encoding='utf-8'))
             else:
