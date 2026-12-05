@@ -333,58 +333,40 @@ def load_race_receipts(token,records):
     return receipts
 
 
-def lifetime_owner_id(name):
+def owner_rating_id(name):
     return hashlib.sha256(name.encode('utf-8')).hexdigest()
 
 
-def initialize_lifetime_owners(token):
-    # Existing weekly counters already include all receipted races. Seed once,
-    # before processing any new receipts. Missing parent docs are normal.
-    marker='vs_lifetime_owner_meta/initialized'
-    if doc_get(token,marker):return
-    totals={}
-    page=None
-    while True:
-        qs={'pageSize':'500','showMissing':'true'}
-        if page:qs['pageToken']=page
-        data=request(token,quote(BASE+'/vs_weekly_horses',safe='/()')+'?'+urlencode(qs))
-        for parent in data.get('documents',[]):
-            week=parent['name'].rsplit('/',1)[-1]
-            for row in ranking(token,week):
-                name=row['ownerName']
-                if name and not row['rankingId'].startswith('c_'):
-                    totals[name]=totals.get(name,0)+row['prizeYen']
-        page=data.get('nextPageToken')
-        if not page:break
-    writes=[{'update':{'name':BASE+'/vs_lifetime_owner_seed/'+lifetime_owner_id(name),
-                       'fields':fields({'ownerName':name,'prizeYen':prize})}}
-            for name,prize in totals.items()]
-    for i in range(0,len(writes),400):commit(token,writes[i:i+400])
-    commit(token,[{'update':{'name':BASE+'/'+marker,'fields':fields({'version':1})},
-                   'currentDocument':{'exists':False}}])
+def rating_changes(ratings, places):
+    # Best finishing horse represents each owner; simultaneous pairwise Elo.
+    names=sorted(places)
+    if len(names)<2:return {}
+    return {a:32*sum((1.0 if places[a]<places[b] else 0.0)-
+        1/(1+10**max(-100,min(100,(ratings[b]-ratings[a])/400)))
+        for b in names if b!=a)/(len(names)-1) for a in names}
 
 
-def lifetime_owner_writes(rows):
-    totals={}
+def owner_rating_writes(token,rows):
+    places={}
     for row in rows:
         if not row['isCom'] and row['ownerName']:
-            name=row['ownerName'];totals[name]=totals.get(name,0)+row['prizeYen']
-    return [{'update':{'name':BASE+'/vs_lifetime_owner_totals/'+lifetime_owner_id(name),
-                       'fields':fields({'ownerName':name})},
-             'updateMask':{'fieldPaths':['ownerName']},
-             'updateTransforms':[{'fieldPath':'prizeYen','increment':{'integerValue':str(prize)}}]}
-            for name,prize in totals.items()]
+            name=row['ownerName'];places[name]=min(places.get(name,99),row['place'])
+    if len(places)<2:return []
+    paths={name:'vs_owner_ratings_v30/'+owner_rating_id(name) for name in places}
+    docs={name:doc_get(token,path) for name,path in paths.items()}
+    ratings={name:float(doc['fields']['rating'].get('doubleValue',doc['fields']['rating'].get('integerValue'))) if doc else 1500.0 for name,doc in docs.items()}
+    changes=rating_changes(ratings,places)
+    return [{'update':{'name':BASE+'/'+paths[name],'fields':fields({'ownerName':name,'rating':ratings[name]+delta})},
+             'currentDocument':{'updateTime':docs[name]['updateTime']} if docs[name] else {'exists':False}}
+            for name,delta in changes.items()]
 
 
-def lifetime_owner_board(token):
-    totals={}
-    for collection in ('vs_lifetime_owner_seed','vs_lifetime_owner_totals'):
-        for doc in list_docs(token,collection):
-            f=doc['fields'];name=f['ownerName']['stringValue'];prize=int(f['prizeYen']['integerValue'])
-            if not name or prize<0:raise ValueError('Invalid lifetime owner total')
-            totals[name]=totals.get(name,0)+prize
-    return [{'rank':i,'ownerName':name,'prizeYen':prize} for i,(name,prize) in enumerate(
-        sorted(totals.items(),key=lambda x:(-x[1],x[0])),1)][:70]
+def owner_rating_board(token):
+    rows=[]
+    for doc in list_docs(token,'vs_owner_ratings_v30'):
+        f=doc['fields'];name=f['ownerName']['stringValue'];rating=float(f['rating'].get('doubleValue',f['rating'].get('integerValue')))
+        rows.append((name,rating))
+    return [{'rank':i,'ownerName':name,'rating':round(rating)} for i,(name,rating) in enumerate(sorted(rows,key=lambda x:(-x[1],x[0])),1)][:50]
 
 
 RESET_PATH='vs_ranking_reset_meta/v21'
@@ -400,7 +382,6 @@ def reset_cutoff(token):
 def initialize_v21_reset(token,records):
     # Serialized by the existing workflow concurrency group. Resume safely
     # after a partial deletion; no race recording occurs until done.
-    initialize_lifetime_owners(token)
     marker=doc_get(token,RESET_PATH)
     if marker and marker['fields'].get('done',{}).get('booleanValue'):return
     if not marker:
@@ -491,7 +472,8 @@ def commit_race(token,meta,receipts=None,cutoff=0):
                 {'fieldPath':'starts','increment':{'integerValue':'1'}},
                 *([{'fieldPath':f'places.p{row["place"]}','increment':{'integerValue':'1'}}] if 1<=row['place']<=5 else []),
                 result_transform(row)]})
-    writes.extend(lifetime_owner_writes(rows))
+    if slot>=cutoff:
+        writes.extend(owner_rating_writes(token,rows))
     try:
         commit(token,writes)
     except HTTPError as e:
@@ -711,7 +693,7 @@ def public_board(token,now):
             'standings':standings,
             'raceResults':race_results,
             'awards':archive(token),
-            'lifetimeOwners':lifetime_owner_board(token)}
+            'ownerRatings':owner_rating_board(token)}
     return result
 
 
