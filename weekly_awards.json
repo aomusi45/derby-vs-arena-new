@@ -661,6 +661,124 @@
       ]
     },
     {
+      "horseName": "リスグラシュガー",
+      "ownerName": "",
+      "prizeYen": 80000000,
+      "starts": 10,
+      "raceResults": [
+        {
+          "slot": 1497047,
+          "raceName": "エリザベス女王杯",
+          "place": 6,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "ラヴズオンリーニャ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "大差"
+        },
+        {
+          "slot": 1497050,
+          "raceName": "有馬記念",
+          "place": 14,
+          "prizeYen": 0,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "シンボリルドルフィ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "1馬身"
+        },
+        {
+          "slot": 1497052,
+          "raceName": "桜花賞",
+          "place": 14,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "ウオッカナ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "2 3/4馬身"
+        },
+        {
+          "slot": 1497053,
+          "raceName": "皐月賞",
+          "place": 2,
+          "prizeYen": 80000000,
+          "firstHorseName": "シンボリルドルフィ",
+          "secondHorseName": "リスグラシュガー",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "4 1/2馬身"
+        },
+        {
+          "slot": 1497055,
+          "raceName": "NHKマイルカップ",
+          "place": 13,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "ダイワスカーレッタ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "8馬身"
+        },
+        {
+          "slot": 1497056,
+          "raceName": "ヴィクトリアマイル",
+          "place": 12,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "グランアレグリラ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "9馬身"
+        },
+        {
+          "slot": 1497057,
+          "raceName": "オークス",
+          "place": 17,
+          "prizeYen": 0,
+          "firstHorseName": "クロノジェネシア・予備1",
+          "secondHorseName": "ジェンティルドンニ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "1 3/4馬身"
+        },
+        {
+          "slot": 1497058,
+          "raceName": "日本ダービー",
+          "place": 9,
+          "prizeYen": 0,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "アーモンドアイス",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "8 1/4馬身"
+        },
+        {
+          "slot": 1497059,
+          "raceName": "安田記念",
+          "place": 16,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "ウオッカナ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "2 3/4馬身"
+        },
+        {
+          "slot": 1497062,
+          "raceName": "秋華賞",
+          "place": 7,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "ブエナビスター",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "8 3/4馬身"
+        }
+      ]
+    },
+    {
       "horseName": "アパパネコ",
       "ownerName": "",
       "prizeYen": 70000000,
@@ -1015,7 +1133,7 @@
       ]
     },
     {
-      "horseName": "ラッキーライラッキ",
+      "horseName": "メジロドーベリー",
       "ownerName": "",
       "prizeYen": 0,
       "starts": 10,
@@ -1023,7 +1141,7 @@
         {
           "slot": 1497047,
           "raceName": "エリザベス女王杯",
-          "place": 11,
+          "place": 12,
           "prizeYen": 0,
           "firstHorseName": "アーモンドアイス",
           "secondHorseName": "ラヴズオンリーニャ",
@@ -1032,9 +1150,20 @@
           "firstSecondMargin": "大差"
         },
         {
+          "slot": 1497048,
+          "raceName": "マイルチャンピオンシップ",
+          "place": 12,
+          "prizeYen": 0,
+          "firstHorseName": "ウオッカナ",
+          "secondHorseName": "グランアレグリラ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "アタマ"
+        },
+        {
           "slot": 1497049,
           "raceName": "ジャパンカップ",
-          "place": 15,
+          "place": 16,
           "prizeYen": 0,
           "firstHorseName": "ディープインパルス",
           "secondHorseName": "アーモンドアイス",
@@ -1045,7 +1174,7 @@
         {
           "slot": 1497050,
           "raceName": "有馬記念",
-          "place": 12,
+          "place": 15,
           "prizeYen": 0,
           "firstHorseName": "ディープインパルス",
           "secondHorseName": "シンボリルドルフィ",
@@ -1056,7 +1185,7 @@
         {
           "slot": 1497052,
           "raceName": "桜花賞",
-          "place": 12,
+          "place": 10,
           "prizeYen": 0,
           "firstHorseName": "アーモンドアイス",
           "secondHorseName": "ウオッカナ",
@@ -1065,20 +1194,9 @@
           "firstSecondMargin": "2 3/4馬身"
         },
         {
-          "slot": 1497053,
-          "raceName": "皐月賞",
-          "place": 6,
-          "prizeYen": 0,
-          "firstHorseName": "シンボリルドルフィ",
-          "secondHorseName": "リスグラシュガー",
-          "firstOwnerName": "",
-          "secondOwnerName": "",
-          "firstSecondMargin": "4 1/2馬身"
-        },
-        {
           "slot": 1497055,
           "raceName": "NHKマイルカップ",
-          "place": 14,
+          "place": 11,
           "prizeYen": 0,
           "firstHorseName": "アーモンドアイス",
           "secondHorseName": "ダイワスカーレッタ",
@@ -1089,7 +1207,7 @@
         {
           "slot": 1497056,
           "raceName": "ヴィクトリアマイル",
-          "place": 8,
+          "place": 13,
           "prizeYen": 0,
           "firstHorseName": "アーモンドアイス",
           "secondHorseName": "グランアレグリラ",
@@ -1100,7 +1218,7 @@
         {
           "slot": 1497057,
           "raceName": "オークス",
-          "place": 6,
+          "place": 14,
           "prizeYen": 0,
           "firstHorseName": "クロノジェネシア・予備1",
           "secondHorseName": "ジェンティルドンニ",
@@ -1109,26 +1227,26 @@
           "firstSecondMargin": "1 3/4馬身"
         },
         {
-          "slot": 1497058,
-          "raceName": "日本ダービー",
-          "place": 17,
-          "prizeYen": 0,
-          "firstHorseName": "ディープインパルス",
-          "secondHorseName": "アーモンドアイス",
-          "firstOwnerName": "",
-          "secondOwnerName": "",
-          "firstSecondMargin": "8 1/4馬身"
-        },
-        {
           "slot": 1497059,
           "raceName": "安田記念",
-          "place": 14,
+          "place": 10,
           "prizeYen": 0,
           "firstHorseName": "アーモンドアイス",
           "secondHorseName": "ウオッカナ",
           "firstOwnerName": "",
           "secondOwnerName": "",
           "firstSecondMargin": "2 3/4馬身"
+        },
+        {
+          "slot": 1497062,
+          "raceName": "秋華賞",
+          "place": 10,
+          "prizeYen": 0,
+          "firstHorseName": "アーモンドアイス",
+          "secondHorseName": "ブエナビスター",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "8 3/4馬身"
         }
       ]
     }
@@ -1166,24 +1284,36 @@
     },
     {
       "rank": 6,
+      "horseName": "リスグラシュガー",
+      "ownerName": "",
+      "prizeYen": 80000000
+    },
+    {
+      "rank": 7,
       "horseName": "アパパネコ",
       "ownerName": "",
       "prizeYen": 70000000
     },
     {
-      "rank": 7,
+      "rank": 8,
       "horseName": "エアグルービー",
       "ownerName": "",
       "prizeYen": 42000000
     },
     {
-      "rank": 8,
+      "rank": 9,
       "horseName": "クロノジェネシア",
       "ownerName": "",
       "prizeYen": 37500000
     },
     {
-      "rank": 9,
+      "rank": 10,
+      "horseName": "メジロドーベリー",
+      "ownerName": "",
+      "prizeYen": 0
+    },
+    {
+      "rank": 11,
       "horseName": "ラッキーライラッキ",
       "ownerName": "",
       "prizeYen": 0
