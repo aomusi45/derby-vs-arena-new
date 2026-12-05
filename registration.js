@@ -50,7 +50,7 @@
   const entryDeadline=$('vs-entry-deadline');
   const bookingList=$('vs-today-reservation-list');
   const bookingMessage=$('vs-today-reservation-message');
-  let bookedSlots=new Set(),bookedRaceCodes=new Set(),bookingDay='',bookingBusy=false;
+  let bookedSlots=new Set(),bookedRaceCodes=new Set(),bookingDay='',bookingBusy=false,pendingCount=null,remainingCount=null;
   let bookingsLoaded=false,bookingRenderKey='';
   const ownerLockLabel=$('vs-owner-horse-lock');
   const weeklyCapLabel=$('vs-weekly-registration-cap');
@@ -100,7 +100,7 @@
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name));
     return [...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('').slice(0,24);
   };
-  const bookingAvailable=()=>!!savedHorse&&savedHorse.appearances<20&&
+  const bookingAvailable=()=>!!savedHorse&&savedHorse.appearances<20&&remainingCount!==null&&remainingCount>0&&
     validOwner(reservedOwnerName)&&isGoogle()&&ready&&bookingsLoaded&&hasEntryConsent();
   function renderTodayBookings(){
     if(!bookingList)return;
@@ -108,7 +108,7 @@
     const signature=[day,slotStart,Math.floor(now/30000),
       publicCatalog?.races?.length||0,bookingsLoaded,bookingBusy,busy,
       bookedSlots.size,[...bookedSlots].join(','),savedHorse?.horseId||'',
-      savedHorse?.appearances??'',isGoogle(),hasEntryConsent()].join('|');
+      savedHorse?.appearances??'',pendingCount,isGoogle(),hasEntryConsent()].join('|');
     if(bookingRenderKey===signature)return;
     bookingRenderKey=signature;
     const priorScroll=bookingList.scrollTop;
@@ -137,6 +137,7 @@
       if(booked)btn.textContent='予約済み';
       else if(blocked)btn.textContent='登録不可';
       else if(closed)btn.textContent='受付終了';
+      else if(remainingCount===0)btn.textContent='予約上限';
       else btn.textContent='出走予約';
       btn.disabled=booked||!!blocked||closed||bookingBusy||busy||!bookingAvailable();
       btn.title=blocked||'';
@@ -156,11 +157,20 @@
       if(result.dateJst!==day||!Array.isArray(result.slots)||
          !result.slots.every(v=>Number.isSafeInteger(v)))throw Error('予約一覧の応答が不正です');
       bookedSlots=new Set(result.slots);bookingDay=day;bookingsLoaded=true;
-      if(bookingMessage)bookingMessage.textContent=result.slots.length?
-        '本日の予約済み：'+result.slots.length+'レース ／ 保存済みの愛馬で出走予定です。':
-        '本日の出走予約はまだありません。希望するレースの右側から予約できます。';
+      pendingCount=Number.isSafeInteger(result.pendingCount)&&result.pendingCount>=0?result.pendingCount:null;
+      remainingCount=null;
+      if(savedHorse){
+        if(result.horseId!==savedHorse.horseId||!countValid(result.appearances)||pendingCount===null||result.remaining!==Math.max(0,20-result.appearances-pendingCount))throw Error('予約回数の応答が不正です');
+        remainingCount=result.remaining;
+      }
+      if(savedHorse&&result.horseId===savedHorse.horseId&&countValid(result.appearances)){
+        savedHorse.appearances=result.appearances;lockedCount=result.appearances;
+      }
+      if(bookingMessage)bookingMessage.textContent=pendingCount!==null&&savedHorse?
+        `実出走：${savedHorse.appearances}/20戦 ／ 未確定予約：${pendingCount}戦 ／ 予約可能：${remainingCount}戦`:
+        '本日の予約済み：'+result.slots.length+'レース';
     }catch(err){
-      bookingsLoaded=false;
+      bookingsLoaded=false;pendingCount=null;remainingCount=null;
       if(bookingMessage)bookingMessage.textContent='予約情報を読み込めません：'+String(err.message||err);
     }
     bookingRenderKey='';renderTodayBookings();updateSubmit();
@@ -410,7 +420,7 @@
   setInterval(()=>{checkWeeklyRollover();renderPublicStatus();updateSubmit();renderTodayBookings();},1000);
   setInterval(refreshSlotRoster,20000);
   // Reconcile bookings made on other devices and at the JST midnight rollover.
-  setInterval(()=>{if(isGoogle()&&!bookingBusy&&!busy)refreshTodayBookings();},30000);
+  setInterval(()=>{if(isGoogle()&&!bookingBusy&&!busy)refreshTodayBookings();},300000);
   setInterval(refreshPublicStatus,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkWeeklyRollover();refreshPublicStatus();refreshSharedEntries();refreshSlotRoster();}});
   const num=(raw,def,lo,hi)=>{
@@ -479,7 +489,7 @@
     const nowWeek=currentWeek();
     if(nowWeek===visibleWeek)return;
     visibleWeek=nowWeek;
-    savedHorse=null;lockedHorse=null;lockedCount=null;
+    savedHorse=null;lockedHorse=null;lockedCount=null;pendingCount=null;remainingCount=null;
     ownRegistration=null;ownRegistrationId=null;localConfirmed=null;
     bookedSlots=new Set();bookedRaceCodes=new Set();bookingDay='';
     bookingsLoaded=false;bookingRenderKey='';
@@ -517,10 +527,10 @@
     const wasApplied=!!ownRegistration||!!savedHorse?.registered||bookedSlots.has(nextSlot());
     const blocked= savedHorse?raceEligibility(savedHorse,slotCard(nextSlot())):'';
     raceSubmit.disabled=busy||bookingBusy||authPending||!ready||!hasOwner||!savedHorse||completed||
-      !workerReady()||!bookingsLoaded||!acceptingNow()||wasApplied||capFull||!!blocked||!hasEntryConsent();
+      !workerReady()||!bookingsLoaded||remainingCount===null||(remainingCount===0)||!acceptingNow()||wasApplied||capFull||!!blocked||!hasEntryConsent();
     raceSubmit.textContent=!bookingsLoaded?'予約状況を確認中':wasApplied?'予約・登録済み':
       !acceptingNow()?'受付時間外':
-      capFull?'週間枠が満員':blocked?'登録不可':'このレースに登録';
+      remainingCount===0?'予約上限':capFull?'週間枠が満員':blocked?'登録不可':'このレースに登録';
     const hint=$('vs-entry-race-hint');
     if(hint)hint.textContent=!savedHorse?'':blocked?
       '出走できません：'+blocked:(slotCard(nextSlot())?.female?'牝馬限定 ／ ':'')+
@@ -781,7 +791,7 @@
   raceSubmit.addEventListener('click',async()=>{
     if(!hasEntryConsent()){say('大会参加規約・注意事項に同意してください。');return;}
     if(!isGoogle()||busy||!savedHorse||savedHorse.appearances>=20||!acceptingNow())return;
-    if(!bookingsLoaded){say('当日の予約記録を確認中です。再度お試しください。');return;}
+    if(!bookingsLoaded||remainingCount===null||remainingCount===0){say('当日の予約記録を確認中です。再度お試しください。');return;}
 
     const blocked=raceEligibility(savedHorse,slotCard(nextSlot()));
     if(blocked){say('このレースには登録できません：'+blocked);updateSubmit();return;}
@@ -794,7 +804,7 @@
       await updateOwnFromDocument(auth.currentUser,doc.data(),result.appearances);
       await loadProfile(auth.currentUser,false);await refreshSharedEntries();await refreshSlotRoster();
       say('レース登録完了：'+result.horseName+'（'+result.appearances+'/20戦終了）。レース結果の確定後、次のレースに登録できます。');
-    }catch(err){say('レースへの登録を確認できません：'+String(err.message||err));}
+    }catch(err){say('レースへの登録を確認できません：'+String(err.message||err));await refreshTodayBookings();}
     finally{busy=false;updateSubmit();}
   });
   window.DBFMyArenaIdentity=Object.freeze({snapshot(){
