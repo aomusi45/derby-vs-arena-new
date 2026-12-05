@@ -7,8 +7,8 @@
     {
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 4390000000,
-      "starts": 17,
+      "prizeYen": 4890000000,
+      "starts": 18,
       "raceResults": [
         {
           "slot": 1496933,
@@ -97,6 +97,17 @@
           "firstOwnerName": "管理人あおむし",
           "secondOwnerName": "",
           "firstSecondMargin": "7 1/2馬身"
+        },
+        {
+          "slot": 1497014,
+          "raceName": "有馬記念",
+          "place": 1,
+          "prizeYen": 500000000,
+          "firstHorseName": "オスゼットー",
+          "secondHorseName": "シンボリルドルフィ",
+          "firstOwnerName": "管理人あおむし",
+          "secondOwnerName": "",
+          "firstSecondMargin": "4 1/2馬身"
         },
         {
           "slot": 1497015,
@@ -1267,7 +1278,7 @@
       "rank": 1,
       "horseName": "オスゼットー",
       "ownerName": "管理人あおむし",
-      "prizeYen": 4390000000
+      "prizeYen": 4890000000
     },
     {
       "rank": 2,
@@ -1337,36 +1348,42 @@
     },
     {
       "rank": 13,
+      "horseName": "クロワデュノワール",
+      "ownerName": "",
+      "prizeYen": 50000000
+    },
+    {
+      "rank": 14,
       "horseName": "リバティアイラン",
       "ownerName": "",
       "prizeYen": 42500000
     },
     {
-      "rank": 14,
+      "rank": 15,
       "horseName": "エアグルービー",
       "ownerName": "",
       "prizeYen": 42000000
     },
     {
-      "rank": 15,
+      "rank": 16,
       "horseName": "クロノジェネシア",
       "ownerName": "",
       "prizeYen": 37500000
     },
     {
-      "rank": 16,
+      "rank": 17,
       "horseName": "ドウデュースト",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 17,
+      "rank": 18,
       "horseName": "メジロドーベリー",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 18,
+      "rank": 19,
       "horseName": "ラッキーライラッキ",
       "ownerName": "",
       "prizeYen": 0
@@ -1489,6 +1506,19 @@
       "firstOwnerName": "",
       "secondOwnerName": "管理人あおむし",
       "firstSecondMargin": "ハナ"
+    },
+    {
+      "ownerName": "管理人あおむし",
+      "horseName": "オスゼットー",
+      "slot": 1497014,
+      "raceName": "有馬記念",
+      "place": 1,
+      "prizeYen": 500000000,
+      "firstHorseName": "オスゼットー",
+      "secondHorseName": "シンボリルドルフィ",
+      "firstOwnerName": "管理人あおむし",
+      "secondOwnerName": "",
+      "firstSecondMargin": "4 1/2馬身"
     },
     {
       "ownerName": "管理人あおむし",
