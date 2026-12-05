@@ -362,11 +362,19 @@ def owner_rating_writes(token,rows):
 
 
 def owner_rating_board(token):
+    query={'structuredQuery':{'from':[{'collectionId':'vs_owner_ratings_v30'}],
+        'orderBy':[{'field':{'fieldPath':'rating'},'direction':'DESCENDING'},
+                   {'field':{'fieldPath':'ownerName'},'direction':'ASCENDING'}],
+        'limit':50}}
+    # Use a single-field index instead of requiring a new composite index.
+    query['structuredQuery']['orderBy'].pop()
+    docs=request(token,BASE+':runQuery',query)
     rows=[]
-    for doc in list_docs(token,'vs_owner_ratings_v30'):
-        f=doc['fields'];name=f['ownerName']['stringValue'];rating=float(f['rating'].get('doubleValue',f['rating'].get('integerValue')))
+    for item in docs:
+        if 'document' not in item:continue
+        f=item['document']['fields'];name=f['ownerName']['stringValue'];rating=float(f['rating'].get('doubleValue',f['rating'].get('integerValue')))
         rows.append((name,rating))
-    return [{'rank':i,'ownerName':name,'rating':round(rating)} for i,(name,rating) in enumerate(sorted(rows,key=lambda x:(-x[1],x[0])),1)][:50]
+    return [{'rank':i,'ownerName':name,'rating':round(rating)} for i,(name,rating) in enumerate(sorted(rows,key=lambda x:(-x[1],x[0])),1)]
 
 
 RESET_PATH='vs_ranking_reset_meta/v21'
