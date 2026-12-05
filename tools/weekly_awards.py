@@ -346,35 +346,42 @@ def rating_changes(ratings, places):
         for b in names if b!=a)/(len(names)-1) for a in names}
 
 
-def owner_rating_writes(token,rows):
+def owner_rating_writes(token,rows,slot):
     places={}
     for row in rows:
         if not row['isCom'] and row['ownerName']:
             name=row['ownerName'];places[name]=min(places.get(name,99),row['place'])
-    if len(places)<2:return []
+    if not places:return []
     paths={name:'vs_owner_ratings_v30/'+owner_rating_id(name) for name in places}
     docs={name:doc_get(token,path) for name,path in paths.items()}
     ratings={name:float(doc['fields']['rating'].get('doubleValue',doc['fields']['rating'].get('integerValue'))) if doc else 1500.0 for name,doc in docs.items()}
     changes=rating_changes(ratings,places)
-    return [{'update':{'name':BASE+'/'+paths[name],'fields':fields({'ownerName':name,'rating':ratings[name]+delta})},
+    def first(name):
+        f=docs[name]['fields'] if docs[name] else {}
+        return int(f.get('firstSlot',{}).get('integerValue',slot))
+    return [{'update':{'name':BASE+'/'+paths[name],'fields':fields({'ownerName':name,'rating':ratings[name]+delta,'firstSlot':first(name),'lastDelta':round(ratings[name]+delta)-round(ratings[name])})},
              'currentDocument':{'updateTime':docs[name]['updateTime']} if docs[name] else {'exists':False}}
-            for name,delta in changes.items()]
+            for name in places for delta in [changes.get(name,0.0)]]
 
 
 def owner_rating_board(token):
+    # Include all ties at the 50th rating, then sort by first appearance.
     query={'structuredQuery':{'from':[{'collectionId':'vs_owner_ratings_v30'}],
-        'orderBy':[{'field':{'fieldPath':'rating'},'direction':'DESCENDING'},
-                   {'field':{'fieldPath':'ownerName'},'direction':'ASCENDING'}],
-        'limit':50}}
-    # Use a single-field index instead of requiring a new composite index.
-    query['structuredQuery']['orderBy'].pop()
+        'orderBy':[{'field':{'fieldPath':'rating'},'direction':'DESCENDING'}], 'limit':50}}
     docs=request(token,BASE+':runQuery',query)
-    rows=[]
-    for item in docs:
-        if 'document' not in item:continue
-        f=item['document']['fields'];name=f['ownerName']['stringValue'];rating=float(f['rating'].get('doubleValue',f['rating'].get('integerValue')))
-        rows.append((name,rating))
-    return [{'rank':i,'ownerName':name,'rating':round(rating)} for i,(name,rating) in enumerate(sorted(rows,key=lambda x:(-x[1],x[0])),1)]
+    def unpack(items):
+        rows=[]
+        for item in items:
+            if 'document' not in item:continue
+            f=item['document']['fields'];name=f['ownerName']['stringValue'];rating=float(f['rating'].get('doubleValue',f['rating'].get('integerValue')))
+            rows.append((name,rating,int(f.get('firstSlot',{}).get('integerValue',0)),int(f.get('lastDelta',{}).get('integerValue',0))))
+        return rows
+    rows=unpack(docs)
+    if len(rows)==50:
+        q=query['structuredQuery'];q.pop('limit');q['where']={'fieldFilter':{'field':{'fieldPath':'rating'},'op':'EQUAL','value':as_value(rows[-1][1])}}
+        # Reuse the boundary group, including owners outside the initial 50.
+        rows=[r for r in rows if r[1]!=rows[-1][1]]+unpack(request(token,BASE+':runQuery',query))
+    return [{'rank':i,'ownerName':name,'rating':round(rating),'lastDelta':delta} for i,(name,rating,first,delta) in enumerate(sorted(rows,key=lambda x:(-x[1],x[2],x[0]))[:50],1)]
 
 
 RESET_PATH='vs_ranking_reset_meta/v21'
@@ -481,7 +488,7 @@ def commit_race(token,meta,receipts=None,cutoff=0):
                 *([{'fieldPath':f'places.p{row["place"]}','increment':{'integerValue':'1'}}] if 1<=row['place']<=5 else []),
                 result_transform(row)]})
     if slot>=cutoff:
-        writes.extend(owner_rating_writes(token,rows))
+        writes.extend(owner_rating_writes(token,rows,slot))
     try:
         commit(token,writes)
     except HTTPError as e:

@@ -22,7 +22,7 @@
     for(const start of [1,26]){const col=document.createElement('div');col.style.minWidth='0';
       for(let i=start;i<start+25;i++){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:4px;min-height:29px;border-bottom:1px solid #ffffff20;font-size:clamp(11px,2.5vw,14px)';
         const n=document.createElement('span');n.style.flex='0 0 2.4em';n.textContent=i+'位';row.append(n);
-        const owner=ranks[i-1];if(owner){row.append(mark(i));const name=document.createElement('span');name.style.overflowWrap='anywhere';name.textContent=owner.ownerName;name.style.minWidth='0';row.append(name);const prize=document.createElement('span');prize.style.cssText='margin-left:auto;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums';prize.textContent=formatRating(owner.rating);row.append(prize);}else row.append('—');col.append(row);}
+        const owner=ranks[i-1];if(owner){row.append(mark(i));const name=document.createElement('span');name.style.overflowWrap='anywhere';name.textContent=owner.ownerName;name.style.minWidth='0';row.append(name);const prize=document.createElement('span');prize.style.cssText='margin-left:auto;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums';prize.textContent=formatRating(owner.rating);row.append(prize);const delta=document.createElement('span');const d=Number(owner.lastDelta||0);delta.textContent=d>0?'▲'+d:d<0?'▼'+Math.abs(d):'変わらず';delta.style.cssText='flex-shrink:0;white-space:nowrap;font-size:0.85em;';if(d)delta.style.color=d>0?'#55c878':'#ff7777';row.append(delta);}else row.append('—');col.append(row);}
       list.append(col);}
   }
   function own(){const target=document.getElementById('vs-saved-owner');if(!target)return;
