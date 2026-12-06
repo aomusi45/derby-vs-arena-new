@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1497060,
-      "intervalMinutes": 20,
-      "name": "宝塚記念",
-      "horseKeys": []
-    },
-    {
       "slot": 1497061,
       "intervalMinutes": 20,
       "name": "スプリンターズステークス",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796558084957,
-    "nextSlot": 1497132,
+    "asOfMs": 1796558954717,
+    "nextSlot": 1497133,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
