@@ -6,222 +6,6 @@
       "horseTokens": [],
       "horseKeys": [],
       "registrationSnapshotMs": 0,
-      "slot": 1497276,
-      "intervalMinutes": 20,
-      "file": "races/1497276.json.gz",
-      "raceId": "dfvs-mxen63n2-i5j8yzs4",
-      "name": "宝塚記念",
-      "venue": "阪神",
-      "distance": 2200,
-      "month": 6,
-      "durationMs": 120350,
-      "firstPrizeYen": 300000000,
-      "results": [
-        {
-          "place": 1,
-          "no": 9,
-          "name": "アーモンドアイス",
-          "timeSeconds": 114.70322196619031,
-          "margin": "―",
-          "prizeYen": 300000000,
-          "rankingId": "c_cf37478c88f0bf6db11cc419da3de0e0",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 2,
-          "no": 1,
-          "name": "ナリタブライワン",
-          "timeSeconds": 115.43088996939973,
-          "margin": "6 3/4馬身",
-          "prizeYen": 120000000,
-          "rankingId": "c_8a82e28274196b79b3f43eae838794e3",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 3,
-          "no": 5,
-          "name": "キタサンブラッキー",
-          "timeSeconds": 115.87419496637128,
-          "margin": "4馬身",
-          "prizeYen": 75000000,
-          "rankingId": "c_63b3d4d7f2fa95fd121dec6d3686a3af",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 4,
-          "no": 13,
-          "name": "ラヴズオンリーニャ",
-          "timeSeconds": 116.01912955603495,
-          "margin": "1 1/4馬身",
-          "prizeYen": 45000000,
-          "rankingId": "c_b04605fb6dd3982a182a0053602425d7",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 5,
-          "no": 15,
-          "name": "ダイワスカーレッタ",
-          "timeSeconds": 116.42592942344316,
-          "margin": "3 1/2馬身",
-          "prizeYen": 30000000,
-          "rankingId": "c_70c058b2ac7435b23e99748fa377315a",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 6,
-          "no": 3,
-          "name": "リバティアイラン",
-          "timeSeconds": 116.69912113609094,
-          "margin": "2 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_81fc880c13418b1529c2d5d99ab5868a",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 7,
-          "no": 14,
-          "name": "オルフェーブル",
-          "timeSeconds": 117.14114254659405,
-          "margin": "4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_d0730f503e973aeb41a69827821474b7",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 8,
-          "no": 7,
-          "name": "リスグラシュガー",
-          "timeSeconds": 117.28475643274348,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_9acadd0125b6a05fa5d25a19f7104933",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 9,
-          "no": 10,
-          "name": "ブエナビスター",
-          "timeSeconds": 117.384453051148,
-          "margin": "1馬身",
-          "prizeYen": 0,
-          "rankingId": "c_f15acb39b4bc46927ad0b40910d671bd",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 10,
-          "no": 6,
-          "name": "クロワデュノワール",
-          "timeSeconds": 117.58404010036666,
-          "margin": "1 3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_e436c1ee354319197ae5aacca0a5bdba",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 11,
-          "no": 16,
-          "name": "エアグルービー",
-          "timeSeconds": 117.67979775555412,
-          "margin": "3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_94d445f556fc2f71106fb3f73abf3893",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 12,
-          "no": 18,
-          "name": "ラッキーライラッキ",
-          "timeSeconds": 117.91973059920068,
-          "margin": "2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_c87e2d06fdd57cc7f0be02c757bb85f9",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 13,
-          "no": 11,
-          "name": "ウオッカナ",
-          "timeSeconds": 117.94896097485011,
-          "margin": "クビ",
-          "prizeYen": 0,
-          "rankingId": "c_fb4031a97e1be5b332be10b4bd35ea12",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 14,
-          "no": 2,
-          "name": "グランアレグリラ",
-          "timeSeconds": 118.15940170830059,
-          "margin": "1 3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_df19a98cdeb225db2a2b60c9b47a4f9b",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 15,
-          "no": 8,
-          "name": "クロノジェネシア",
-          "timeSeconds": 118.30871828467369,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_1feeb8f79fb985d065f097012061256a",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 16,
-          "no": 17,
-          "name": "ジェンティルドンニ",
-          "timeSeconds": 118.79037854942881,
-          "margin": "4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_dda39b1e4b8f18e8ea0263fc12de7b59",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 17,
-          "no": 4,
-          "name": "アパパネコ",
-          "timeSeconds": 119.58592478644542,
-          "margin": "6 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_ceff773fde6b4bee5aafaa1e70602035",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 18,
-          "no": 12,
-          "name": "ダイワメジャック",
-          "timeSeconds": 120.32968833291535,
-          "margin": "5 3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_7f625db8a2c6d6e26bd374099361f561",
-          "sex": "牡",
-          "age": 3
-        }
-      ]
-    },
-    {
-      "registrations": [],
-      "horseTokens": [],
-      "horseKeys": [],
-      "registrationSnapshotMs": 0,
       "slot": 1497277,
       "intervalMinutes": 20,
       "file": "races/1497277.json.gz",
@@ -1904,12 +1688,18 @@
       "intervalMinutes": 20,
       "name": "安田記念",
       "horseKeys": []
+    },
+    {
+      "slot": 1497276,
+      "intervalMinutes": 20,
+      "name": "宝塚記念",
+      "horseKeys": []
     }
   ],
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796738959360,
+    "asOfMs": 1796738963350,
     "nextSlot": 1497283,
     "nextCandidateCount": 0,
     "nextFinal": false
