@@ -205,7 +205,9 @@ def main() -> None:
             local_feed = json.loads(generated_feed)
             merged = {r['weekStart']:r for r in remote_feed['champions']}
             for r in local_feed['champions']:
-                merged.setdefault(r['weekStart'],r)
+                old = merged.setdefault(r['weekStart'],r)
+                if not old.get('ownerName') and r.get('ownerName') and old.get('generation') == r.get('generation') and old.get('runner',{}).get('name') == r.get('runner',{}).get('name'):
+                    old['ownerName'] = r['ownerName']
             weekly=max((remote_feed.get('weekly',{}),local_feed.get('weekly',{})),key=lambda w:w.get('asOfMs',0))
             feed_path.write_text(json.dumps({'version':1,'champions':sorted(merged.values(),key=lambda r:r['generation']),'weekly':weekly},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         git('add', '-A', '--', 'race_playlist.json', 'races/', 'weekly_awards.json')

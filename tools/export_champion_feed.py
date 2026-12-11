@@ -33,7 +33,7 @@ def weekly_rows(token, week):
         row['going']={k:r['going'][k] for k in ('良','稍重','重','不良')}
         if any(type(row[k]) not in (int,float) or not math.isfinite(row[k]) or not 0<=row[k]<=500 for k in STATS): continue
         if not 800<=row['aptMin']<=row['aptMax']<=4000: continue
-        rows.append({'rank':rank,'runner':row})
+        rows.append({'rank':rank,'ownerName':horse['ownerName'],'runner':row})
     return rows
 
 def build(token):
@@ -61,7 +61,7 @@ def build(token):
         for k in STATS+('bestDistance','aptMin','aptMax','health','temperament','age'):
             if type(row[k]) not in (int,float) or not math.isfinite(row[k]): raise ValueError('Invalid numeric field '+k)
         if not 800<=row['aptMin']<=row['aptMax']<=4000: raise ValueError('Invalid aptitude')
-        rows.append({'weekStart':week,'generation':saved['generation'],'runner':row})
+        rows.append({'weekStart':week,'generation':saved['generation'],'ownerName':f['ownerName']['stringValue'],'runner':row})
     now=datetime.now(timezone.utc)
     week=week_start(now)
     return {'version':1,'champions':sorted(rows,key=lambda r:r['generation']),'weekly':{'weekStart':week,'asOfMs':int(now.timestamp()*1000),'horses':weekly_rows(token,week)}}
