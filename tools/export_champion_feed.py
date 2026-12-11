@@ -34,10 +34,20 @@ def build(token):
     for doc in list_docs(token,'vs_weekly_awards'):
         f=doc['fields']
         if not f.get('rankingId',{}).get('stringValue','').startswith('p_'): continue
-        if not f.get('hasReplayHorse',{}).get('booleanValue',False): continue
         week=f['weekStart']['stringValue']
-        saved=load_runner(token,week)
-        r=saved['runner']
+        if f.get('hasReplayHorse',{}).get('booleanValue',False):
+            saved=load_runner(token,week)
+            r=saved['runner']
+        else:
+            identity=f['rankingId']['stringValue']
+            candidate=doc_get(token,'vs_weekly_candidate_payloads/'+identity)
+            if not candidate: continue
+            cf=candidate.get('fields',{})
+            if any(cf.get(k,{}).get('stringValue')!=f.get(k,{}).get('stringValue') for k in ('weekStart','rankingId','horseName','ownerName')): continue
+            r=_firestore_value(cf['roster'])
+            if r.get('name')!=f['horseName']['stringValue'] or r.get('sex') not in ('牡','牝','セ') or r.get('tactic') not in ('逃げ','先行','差し','追込'): continue
+            if any(type(r.get(k)) not in (int,float) or not math.isfinite(r[k]) or not 0<=r[k]<=500 for k in STATS): continue
+            saved={'generation':int(f['generation']['integerValue'])}
         row={k:r[k] for k in KEYS}
         row['going']={k:r['going'][k] for k in ('良','稍重','重','不良')}
         for k in STATS+('bestDistance','aptMin','aptMax','health','temperament','age'):
