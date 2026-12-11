@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1497419,
-      "intervalMinutes": 20,
-      "name": "安田記念",
-      "horseKeys": []
-    },
-    {
       "slot": 1497420,
       "intervalMinutes": 20,
       "name": "宝塚記念",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1796989167226,
-    "nextSlot": 1497491,
+    "asOfMs": 1796989692708,
+    "nextSlot": 1497492,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
