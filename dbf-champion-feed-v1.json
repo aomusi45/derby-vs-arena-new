@@ -1,9 +1,40 @@
 {
   "version": 1,
-  "champions": [],
+  "champions": [
+    {
+      "weekStart": "2026-11-30",
+      "generation": 1,
+      "runner": {
+        "speed": 176,
+        "sta": 149,
+        "kick": 202,
+        "early": 148,
+        "sustain": 147,
+        "grit": 147,
+        "stability": 145,
+        "name": "オスゼットー",
+        "sex": "牡",
+        "coatType": "鹿毛",
+        "age": 4,
+        "growth": "普通",
+        "tactic": "差し",
+        "bestDistance": 1800,
+        "aptMin": 1300,
+        "aptMax": 2400,
+        "health": 97,
+        "temperament": 95,
+        "going": {
+          "良": 100,
+          "稍重": 98,
+          "重": 100,
+          "不良": 97
+        }
+      }
+    }
+  ],
   "weekly": {
     "weekStart": "2026-12-07",
-    "asOfMs": 1796989171145,
+    "asOfMs": 1796989697293,
     "horses": []
   }
 }
