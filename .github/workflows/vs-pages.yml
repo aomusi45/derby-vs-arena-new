@@ -37,6 +37,8 @@ jobs:
           cp index.html site.js owner-ranking.js lifetime-owner-ranking.js registration.js firebase-config.js race_catalog.json race_playlist.json public_site/
           cp vs_replay_engine_part1.txt vs_replay_engine_part2.txt public_site/
           cp weekly_awards.json my-arena-stats.js public_site/
+          cp dbf-champion-feed-v1.json public_site/
+          printf "User-agent: *\nDisallow: /derby-vs-arena-new/dbf-champion-feed-v1.json\n" > public_site/robots.txt
           cp visitor-counter.js public_site/
           cp g1-prediction.html g1-prediction-engine.html g1-prediction.json g1-prediction-races.json public_site/
           for file in g1-prediction-*.json; do [ -f "$file" ] && cp "$file" public_site/; done

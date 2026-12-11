@@ -83,5 +83,11 @@ jobs:
           FIREBASE_PROJECT_ID: derby-vs-arena
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: python tools/weekly_awards.py
+      - name: Export archived player champions for DBF
+        continue-on-error: true
+        env:
+          FIREBASE_PROJECT_ID: derby-vs-arena
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: python tools/export_champion_feed.py
       - name: Publish refreshed entry count and current weekly TOP10
         run: python tools/push_recorded_races.py --prune-accounted

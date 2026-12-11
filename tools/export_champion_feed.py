@@ -1,0 +1,60 @@
+"""Export only race-ready fields of archived player champions; no owner identifiers."""
+import json, os, math
+from pathlib import Path
+from weekly_awards import list_docs, ROOT, ranking, week_start, doc_get
+from datetime import datetime, timezone
+from registered_horses import _firestore_value
+from champion_horses import load_runner, STATS
+import registered_horses
+
+FEED='dbf-champion-feed-v1.json'
+KEYS=STATS+('name','sex','coatType','age','growth','tactic','bestDistance','aptMin','aptMax','health','temperament','going')
+
+def weekly_rows(token, week):
+    rows=[]
+    for rank, horse in enumerate(ranking(token,week)[:10],1):
+        identity=horse['rankingId']
+        if not identity.startswith('p_'): continue
+        doc=doc_get(token,'vs_weekly_candidate_payloads/'+identity)
+        if not doc: continue
+        f=doc['fields']
+        expected={'weekStart':week,'rankingId':identity,'horseName':horse['horseName'],'ownerName':horse['ownerName']}
+        if any(f.get(k,{}).get('stringValue')!=v for k,v in expected.items()): continue
+        r=_firestore_value(f['roster'])
+        if r.get('name')!=horse['horseName'] or r.get('sex') not in ('牡','牝','セ') or r.get('tactic') not in ('逃げ','先行','差し','追込'): continue
+        row={k:r[k] for k in KEYS}
+        row['going']={k:r['going'][k] for k in ('良','稍重','重','不良')}
+        if any(type(row[k]) not in (int,float) or not math.isfinite(row[k]) or not 0<=row[k]<=500 for k in STATS): continue
+        if not 800<=row['aptMin']<=row['aptMax']<=4000: continue
+        rows.append({'rank':rank,'runner':row})
+    return rows
+
+def build(token):
+    rows=[]
+    for doc in list_docs(token,'vs_weekly_awards'):
+        f=doc['fields']
+        if not f.get('rankingId',{}).get('stringValue','').startswith('p_'): continue
+        if not f.get('hasReplayHorse',{}).get('booleanValue',False): continue
+        week=f['weekStart']['stringValue']
+        saved=load_runner(token,week)
+        r=saved['runner']
+        row={k:r[k] for k in KEYS}
+        row['going']={k:r['going'][k] for k in ('良','稍重','重','不良')}
+        for k in STATS+('bestDistance','aptMin','aptMax','health','temperament','age'):
+            if type(row[k]) not in (int,float) or not math.isfinite(row[k]): raise ValueError('Invalid numeric field '+k)
+        if not 800<=row['aptMin']<=row['aptMax']<=4000: raise ValueError('Invalid aptitude')
+        rows.append({'weekStart':week,'generation':saved['generation'],'runner':row})
+    now=datetime.now(timezone.utc)
+    week=week_start(now)
+    return {'version':1,'champions':sorted(rows,key=lambda r:r['generation']),'weekly':{'weekStart':week,'asOfMs':int(now.timestamp()*1000),'horses':weekly_rows(token,week)}}
+
+def main():
+    token=registered_horses._access_token(os.environ['FIREBASE_SERVICE_ACCOUNT_JSON'])
+    result=build(token)
+    path=ROOT/FEED
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    tmp.replace(path)
+    print('Exported archived player champions:',len(result['champions']))
+
+if __name__=='__main__': main()

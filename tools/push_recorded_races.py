@@ -182,6 +182,8 @@ def main() -> None:
     accounted = load_manifest() if args.prune_accounted else None
     generated = snapshot_generated()
     generated_board = board_snapshot()
+    feed_path = ROOT / "dbf-champion-feed-v1.json"
+    generated_feed = feed_path.read_bytes() if args.prune_accounted and feed_path.is_file() else None
     # Capture the aggregate BEFORE reset --hard clears runner-generated files.
     summary_raw = json.loads((ROOT / 'race_playlist.json').read_text(encoding='utf-8'))
     generated_summary = entry_summary_from(summary_raw)
@@ -198,7 +200,16 @@ def main() -> None:
         added, count = integrate(generated, int(time.time() * 1000), generated_summary, accounted)
         if generated_board is not None:
             (ROOT/'weekly_awards.json').write_bytes(generated_board)
+        if generated_feed is not None:
+            remote_feed = json.loads(feed_path.read_bytes()) if feed_path.is_file() else {'version':1,'champions':[]}
+            local_feed = json.loads(generated_feed)
+            merged = {r['weekStart']:r for r in remote_feed['champions']}
+            for r in local_feed['champions']:
+                merged.setdefault(r['weekStart'],r)
+            weekly=max((remote_feed.get('weekly',{}),local_feed.get('weekly',{})),key=lambda w:w.get('asOfMs',0))
+            feed_path.write_text(json.dumps({'version':1,'champions':sorted(merged.values(),key=lambda r:r['generation']),'weekly':weekly},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         git('add', '-A', '--', 'race_playlist.json', 'races/', 'weekly_awards.json')
+        if feed_path.is_file(): git('add','--','dbf-champion-feed-v1.json')
         if git('diff', '--cached', '--quiet', check=False).returncode == 0:
             print(f'Published data already current ({count} records, {added} new).', flush=True)
             return
