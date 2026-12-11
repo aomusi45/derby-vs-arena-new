@@ -2,7 +2,7 @@
 import json, os, math
 from pathlib import Path
 from weekly_awards import list_docs, ROOT, ranking, week_start, doc_get
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from registered_horses import _firestore_value
 from champion_horses import load_runner, STATS
 import registered_horses
@@ -10,16 +10,23 @@ import registered_horses
 FEED='dbf-champion-feed-v1.json'
 KEYS=STATS+('name','sex','coatType','age','growth','tactic','bestDistance','aptMin','aptMax','health','temperament','going')
 
+def candidate_for_week(token, week, identity, expected):
+    index=(date.fromisoformat(week)-date(1970,1,1)).days//7
+    for key in (f'{identity}_{index}', identity):
+        doc=doc_get(token,'vs_weekly_candidate_payloads/'+key)
+        if doc and all(doc.get('fields',{}).get(k,{}).get('stringValue')==v for k,v in expected.items()):
+            return doc
+    return None
+
 def weekly_rows(token, week):
     rows=[]
     for rank, horse in enumerate(ranking(token,week)[:10],1):
         identity=horse['rankingId']
         if not identity.startswith('p_'): continue
-        doc=doc_get(token,'vs_weekly_candidate_payloads/'+identity)
+        expected={'weekStart':week,'rankingId':identity,'horseName':horse['horseName'],'ownerName':horse['ownerName']}
+        doc=candidate_for_week(token,week,identity,expected)
         if not doc: continue
         f=doc['fields']
-        expected={'weekStart':week,'rankingId':identity,'horseName':horse['horseName'],'ownerName':horse['ownerName']}
-        if any(f.get(k,{}).get('stringValue')!=v for k,v in expected.items()): continue
         r=_firestore_value(f['roster'])
         if r.get('name')!=horse['horseName'] or r.get('sex') not in ('牡','牝','セ') or r.get('tactic') not in ('逃げ','先行','差し','追込'): continue
         row={k:r[k] for k in KEYS}
@@ -40,7 +47,8 @@ def build(token):
             r=saved['runner']
         else:
             identity=f['rankingId']['stringValue']
-            candidate=doc_get(token,'vs_weekly_candidate_payloads/'+identity)
+            expected={k:f[k]['stringValue'] for k in ('weekStart','rankingId','horseName','ownerName')}
+            candidate=candidate_for_week(token,week,identity,expected)
             if not candidate: continue
             cf=candidate.get('fields',{})
             if any(cf.get(k,{}).get('stringValue')!=f.get(k,{}).get('stringValue') for k in ('weekStart','rankingId','horseName','ownerName')): continue
