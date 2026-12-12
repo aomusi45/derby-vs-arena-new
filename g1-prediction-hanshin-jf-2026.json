@@ -1,0 +1,1140 @@
+{
+  "format": "dbf-g1-prediction-race",
+  "schema": 1,
+  "status": "confirmed",
+  "race": {
+    "name": "第78回 阪神ジュベナイルフィリーズ",
+    "date": "2026-12-13",
+    "venue": "阪神",
+    "surface": "芝",
+    "distance": 1600,
+    "direction": "右",
+    "raceNumber": 11,
+    "declaredStarters": 18
+  },
+  "source": {
+    "racecard": "https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01ddd0109202605041120261213%2F5E",
+    "profiles": "https://www.jra.go.jp/keiba/g1/hjf/horse.html",
+    "odds": "https://www.baken.co.jp/race/202612130911/umabashira.html"
+  },
+  "abilityPolicy": "能力・脚質・距離適性は暫定ゲーム用推定値。全馬の個別成績査定は未完了。",
+  "oddsNote": "掲載元20時59分時点の参考オッズ・人気。公式確定オッズではない。",
+  "horses": [
+    {
+      "horseNumber": 1,
+      "gate": 1,
+      "frame": 1,
+      "name": "ジーティーマイカ",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "松山弘平",
+      "tactic": "差し",
+      "bestDistance": 1200,
+      "aptMin": 1000,
+      "aptMax": 1600,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 115,
+      "sta": 110,
+      "kick": 118,
+      "early": 110,
+      "sustain": 114,
+      "grit": 115,
+      "stability": 85,
+      "raceStats": {
+        "sp": {
+          "total": 115
+        },
+        "sta": {
+          "total": 110
+        },
+        "kick": {
+          "total": 118
+        },
+        "early": {
+          "total": 110
+        },
+        "sustain": {
+          "total": 114
+        },
+        "grit": {
+          "total": 115
+        },
+        "stability": {
+          "total": 85
+        }
+      },
+      "popularity": 1,
+      "odds": 2.5,
+      "winOdds": 2.5,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 2,
+      "gate": 1,
+      "frame": 1,
+      "name": "ラプチュラス",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "国分恭介",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 98,
+      "sta": 93,
+      "kick": 96,
+      "early": 100,
+      "sustain": 97,
+      "grit": 98,
+      "stability": 76,
+      "raceStats": {
+        "sp": {
+          "total": 98
+        },
+        "sta": {
+          "total": 93
+        },
+        "kick": {
+          "total": 96
+        },
+        "early": {
+          "total": 100
+        },
+        "sustain": {
+          "total": 97
+        },
+        "grit": {
+          "total": 98
+        },
+        "stability": {
+          "total": 76
+        }
+      },
+      "popularity": 15,
+      "odds": 126.4,
+      "winOdds": 126.4,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 3,
+      "gate": 2,
+      "frame": 2,
+      "name": "ローズサルーテ",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "小林美駒",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 107,
+      "sta": 102,
+      "kick": 105,
+      "early": 109,
+      "sustain": 106,
+      "grit": 107,
+      "stability": 81,
+      "raceStats": {
+        "sp": {
+          "total": 107
+        },
+        "sta": {
+          "total": 102
+        },
+        "kick": {
+          "total": 105
+        },
+        "early": {
+          "total": 109
+        },
+        "sustain": {
+          "total": 106
+        },
+        "grit": {
+          "total": 107
+        },
+        "stability": {
+          "total": 81
+        }
+      },
+      "popularity": 5,
+      "odds": 15.7,
+      "winOdds": 15.7,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 4,
+      "gate": 2,
+      "frame": 2,
+      "name": "タンタフェリチア",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "吉村誠之助",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 98,
+      "sta": 93,
+      "kick": 101,
+      "early": 93,
+      "sustain": 97,
+      "grit": 98,
+      "stability": 76,
+      "raceStats": {
+        "sp": {
+          "total": 98
+        },
+        "sta": {
+          "total": 93
+        },
+        "kick": {
+          "total": 101
+        },
+        "early": {
+          "total": 93
+        },
+        "sustain": {
+          "total": 97
+        },
+        "grit": {
+          "total": 98
+        },
+        "stability": {
+          "total": 76
+        }
+      },
+      "popularity": 16,
+      "odds": 121.1,
+      "winOdds": 121.1,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 5,
+      "gate": 3,
+      "frame": 3,
+      "name": "シルバーウィル",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "浜中俊",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 107,
+      "sta": 102,
+      "kick": 110,
+      "early": 102,
+      "sustain": 106,
+      "grit": 107,
+      "stability": 81,
+      "raceStats": {
+        "sp": {
+          "total": 107
+        },
+        "sta": {
+          "total": 102
+        },
+        "kick": {
+          "total": 110
+        },
+        "early": {
+          "total": 102
+        },
+        "sustain": {
+          "total": 106
+        },
+        "grit": {
+          "total": 107
+        },
+        "stability": {
+          "total": 81
+        }
+      },
+      "popularity": 7,
+      "odds": 20.4,
+      "winOdds": 20.4,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 6,
+      "gate": 3,
+      "frame": 3,
+      "name": "レイクイーン",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "藤懸貴志",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 102,
+      "sta": 97,
+      "kick": 100,
+      "early": 104,
+      "sustain": 101,
+      "grit": 102,
+      "stability": 78,
+      "raceStats": {
+        "sp": {
+          "total": 102
+        },
+        "sta": {
+          "total": 97
+        },
+        "kick": {
+          "total": 100
+        },
+        "early": {
+          "total": 104
+        },
+        "sustain": {
+          "total": 101
+        },
+        "grit": {
+          "total": 102
+        },
+        "stability": {
+          "total": 78
+        }
+      },
+      "popularity": 11,
+      "odds": 61,
+      "winOdds": 61,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 7,
+      "gate": 4,
+      "frame": 4,
+      "name": "ルークウォーム",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "津村明秀",
+      "tactic": "逃げ",
+      "bestDistance": 1400,
+      "aptMin": 1000,
+      "aptMax": 1800,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 112,
+      "sta": 107,
+      "kick": 110,
+      "early": 117,
+      "sustain": 111,
+      "grit": 112,
+      "stability": 83,
+      "raceStats": {
+        "sp": {
+          "total": 112
+        },
+        "sta": {
+          "total": 107
+        },
+        "kick": {
+          "total": 110
+        },
+        "early": {
+          "total": 117
+        },
+        "sustain": {
+          "total": 111
+        },
+        "grit": {
+          "total": 112
+        },
+        "stability": {
+          "total": 83
+        }
+      },
+      "popularity": 3,
+      "odds": 7.3,
+      "winOdds": 7.3,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 8,
+      "gate": 4,
+      "frame": 4,
+      "name": "イモージェン",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "北村友一",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 101,
+      "sta": 96,
+      "kick": 104,
+      "early": 96,
+      "sustain": 100,
+      "grit": 101,
+      "stability": 78,
+      "raceStats": {
+        "sp": {
+          "total": 101
+        },
+        "sta": {
+          "total": 96
+        },
+        "kick": {
+          "total": 104
+        },
+        "early": {
+          "total": 96
+        },
+        "sustain": {
+          "total": 100
+        },
+        "grit": {
+          "total": 101
+        },
+        "stability": {
+          "total": 78
+        }
+      },
+      "popularity": 13,
+      "odds": 70.6,
+      "winOdds": 70.6,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 9,
+      "gate": 5,
+      "frame": 5,
+      "name": "プルヴィナル",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "C.ルメール",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 115,
+      "sta": 110,
+      "kick": 113,
+      "early": 117,
+      "sustain": 114,
+      "grit": 115,
+      "stability": 85,
+      "raceStats": {
+        "sp": {
+          "total": 115
+        },
+        "sta": {
+          "total": 110
+        },
+        "kick": {
+          "total": 113
+        },
+        "early": {
+          "total": 117
+        },
+        "sustain": {
+          "total": 114
+        },
+        "grit": {
+          "total": 115
+        },
+        "stability": {
+          "total": 85
+        }
+      },
+      "popularity": 2,
+      "odds": 3.3,
+      "winOdds": 3.3,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 10,
+      "gate": 5,
+      "frame": 5,
+      "name": "タプティ",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "池添謙一",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 95,
+      "sta": 90,
+      "kick": 98,
+      "early": 90,
+      "sustain": 94,
+      "grit": 95,
+      "stability": 75,
+      "raceStats": {
+        "sp": {
+          "total": 95
+        },
+        "sta": {
+          "total": 90
+        },
+        "kick": {
+          "total": 98
+        },
+        "early": {
+          "total": 90
+        },
+        "sustain": {
+          "total": 94
+        },
+        "grit": {
+          "total": 95
+        },
+        "stability": {
+          "total": 75
+        }
+      },
+      "popularity": 18,
+      "odds": 259.5,
+      "winOdds": 259.5,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 11,
+      "gate": 6,
+      "frame": 6,
+      "name": "サルーミアモール",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "幸英明",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 97,
+      "sta": 92,
+      "kick": 95,
+      "early": 99,
+      "sustain": 96,
+      "grit": 97,
+      "stability": 76,
+      "raceStats": {
+        "sp": {
+          "total": 97
+        },
+        "sta": {
+          "total": 92
+        },
+        "kick": {
+          "total": 95
+        },
+        "early": {
+          "total": 99
+        },
+        "sustain": {
+          "total": 96
+        },
+        "grit": {
+          "total": 97
+        },
+        "stability": {
+          "total": 76
+        }
+      },
+      "popularity": 17,
+      "odds": 143.4,
+      "winOdds": 143.4,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 12,
+      "gate": 6,
+      "frame": 6,
+      "name": "リサナウト",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "坂井瑠星",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 108,
+      "sta": 103,
+      "kick": 111,
+      "early": 103,
+      "sustain": 107,
+      "grit": 108,
+      "stability": 81,
+      "raceStats": {
+        "sp": {
+          "total": 108
+        },
+        "sta": {
+          "total": 103
+        },
+        "kick": {
+          "total": 111
+        },
+        "early": {
+          "total": 103
+        },
+        "sustain": {
+          "total": 107
+        },
+        "grit": {
+          "total": 108
+        },
+        "stability": {
+          "total": 81
+        }
+      },
+      "popularity": 6,
+      "odds": 14.5,
+      "winOdds": 14.5,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 13,
+      "gate": 7,
+      "frame": 7,
+      "name": "フェリチタ",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "R.キング",
+      "tactic": "先行",
+      "bestDistance": 1400,
+      "aptMin": 1000,
+      "aptMax": 1800,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 110,
+      "sta": 105,
+      "kick": 108,
+      "early": 112,
+      "sustain": 109,
+      "grit": 110,
+      "stability": 82,
+      "raceStats": {
+        "sp": {
+          "total": 110
+        },
+        "sta": {
+          "total": 105
+        },
+        "kick": {
+          "total": 108
+        },
+        "early": {
+          "total": 112
+        },
+        "sustain": {
+          "total": 109
+        },
+        "grit": {
+          "total": 110
+        },
+        "stability": {
+          "total": 82
+        }
+      },
+      "popularity": 8,
+      "odds": 21.2,
+      "winOdds": 21.2,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 14,
+      "gate": 7,
+      "frame": 7,
+      "name": "コスモハナミズキ",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "佐々木大輔",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 100,
+      "sta": 95,
+      "kick": 98,
+      "early": 102,
+      "sustain": 99,
+      "grit": 100,
+      "stability": 77,
+      "raceStats": {
+        "sp": {
+          "total": 100
+        },
+        "sta": {
+          "total": 95
+        },
+        "kick": {
+          "total": 98
+        },
+        "early": {
+          "total": 102
+        },
+        "sustain": {
+          "total": 99
+        },
+        "grit": {
+          "total": 100
+        },
+        "stability": {
+          "total": 77
+        }
+      },
+      "popularity": 14,
+      "odds": 100.2,
+      "winOdds": 100.2,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 15,
+      "gate": 7,
+      "frame": 7,
+      "name": "ラムラベイ",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "松若風馬",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 104,
+      "sta": 99,
+      "kick": 107,
+      "early": 99,
+      "sustain": 103,
+      "grit": 104,
+      "stability": 79,
+      "raceStats": {
+        "sp": {
+          "total": 104
+        },
+        "sta": {
+          "total": 99
+        },
+        "kick": {
+          "total": 107
+        },
+        "early": {
+          "total": 99
+        },
+        "sustain": {
+          "total": 103
+        },
+        "grit": {
+          "total": 104
+        },
+        "stability": {
+          "total": 79
+        }
+      },
+      "popularity": 10,
+      "odds": 50.1,
+      "winOdds": 50.1,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 16,
+      "gate": 8,
+      "frame": 8,
+      "name": "ビップヴィーナス",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "西村淳也",
+      "tactic": "先行",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 104,
+      "sta": 99,
+      "kick": 102,
+      "early": 106,
+      "sustain": 103,
+      "grit": 104,
+      "stability": 79,
+      "raceStats": {
+        "sp": {
+          "total": 104
+        },
+        "sta": {
+          "total": 99
+        },
+        "kick": {
+          "total": 102
+        },
+        "early": {
+          "total": 106
+        },
+        "sustain": {
+          "total": 103
+        },
+        "grit": {
+          "total": 104
+        },
+        "stability": {
+          "total": 79
+        }
+      },
+      "popularity": 9,
+      "odds": 52.8,
+      "winOdds": 52.8,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 17,
+      "gate": 8,
+      "frame": 8,
+      "name": "シティオブドリーム",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "横山典弘",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 109,
+      "sta": 104,
+      "kick": 112,
+      "early": 104,
+      "sustain": 108,
+      "grit": 109,
+      "stability": 82,
+      "raceStats": {
+        "sp": {
+          "total": 109
+        },
+        "sta": {
+          "total": 104
+        },
+        "kick": {
+          "total": 112
+        },
+        "early": {
+          "total": 104
+        },
+        "sustain": {
+          "total": 108
+        },
+        "grit": {
+          "total": 109
+        },
+        "stability": {
+          "total": 82
+        }
+      },
+      "popularity": 4,
+      "odds": 15,
+      "winOdds": 15,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    },
+    {
+      "horseNumber": 18,
+      "gate": 8,
+      "frame": 8,
+      "name": "ワンダフルワールド",
+      "sex": "牝",
+      "age": 2,
+      "trainer": "",
+      "carriedWeightKg": 55,
+      "weight": 55,
+      "jockey": "斎藤新",
+      "tactic": "差し",
+      "bestDistance": 1600,
+      "aptMin": 1200,
+      "aptMax": 2000,
+      "health": 95,
+      "temperament": 89,
+      "form": 90,
+      "fatigue": 0,
+      "going": {
+        "良": 100,
+        "稍重": 99,
+        "重": 97,
+        "不良": 94
+      },
+      "speed": 102,
+      "sta": 97,
+      "kick": 105,
+      "early": 97,
+      "sustain": 101,
+      "grit": 102,
+      "stability": 78,
+      "raceStats": {
+        "sp": {
+          "total": 102
+        },
+        "sta": {
+          "total": 97
+        },
+        "kick": {
+          "total": 105
+        },
+        "early": {
+          "total": 97
+        },
+        "sustain": {
+          "total": 101
+        },
+        "grit": {
+          "total": 102
+        },
+        "stability": {
+          "total": 78
+        }
+      },
+      "popularity": 12,
+      "odds": 63.9,
+      "winOdds": 63.9,
+      "abilityNote": "暫定ゲーム用推定能力",
+      "researchNote": "人気・公開プロフィールを参考にした暫定値",
+      "researchStatus": "枠順・騎手・斤量確認済み。個別能力査定未完了。"
+    }
+  ]
+}
