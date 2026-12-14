@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1497630,
-      "intervalMinutes": 20,
-      "name": "天皇賞（春）",
-      "horseKeys": []
-    },
-    {
       "slot": 1497631,
       "intervalMinutes": 20,
       "name": "NHKマイルカップ",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1797242081772,
-    "nextSlot": 1497702,
+    "asOfMs": 1797242960908,
+    "nextSlot": 1497703,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
