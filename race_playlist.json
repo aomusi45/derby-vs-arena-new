@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1497645,
-      "intervalMinutes": 20,
-      "name": "大阪杯",
-      "horseKeys": []
-    },
-    {
       "slot": 1497646,
       "intervalMinutes": 20,
       "name": "桜花賞",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1797260078248,
-    "nextSlot": 1497717,
+    "asOfMs": 1797260969791,
+    "nextSlot": 1497718,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
