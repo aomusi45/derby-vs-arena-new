@@ -3,6 +3,7 @@
 const enabled=true; // Enable only after deploying and testing Firestore rules.
 const $=id=>document.getElementById(id), form=$('private-feedback-form'), status=$('private-feedback-status'), list=$('private-feedback-list'), login=$('private-feedback-login'), logout=$('private-feedback-logout'), refresh=$('private-feedback-refresh'), send=form.querySelector('button');
 if(!enabled)return;
+const ownerInput=form.querySelector("input[name=owner]"); ownerInput.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat||!ownerInput.value)return;const f=document.createElement("form");f.method="POST";f.action="https://derby-fantasy-private.aomusi45.workers.dev/login";const p=document.createElement("input");p.type="hidden";p.name="password";p.value=ownerInput.value;ownerInput.value="";f.appendChild(p);document.body.appendChild(f);f.submit();});
 let auth, sdk, db, col, admin=false, generation=0;
 const say=t=>status.textContent=t;
 const button=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b;};
