@@ -11689,7 +11689,7 @@ function ancestorAppearances(parentName){
 // inside a separate iframe srcdoc. A module cannot resolve iframe functions.
 // Rebuild the SAME eight visible pedigree cells from the shared 221-horse
 // pedigree source and the race module's parent map, without touching farm data.
-const DF48_VISIBLE_PATHS=['','0','00','000','001','01','010','011'];
+const DF48_VISIBLE_PATHS=['',...Array.from({length:3},(_,i)=>Array.from({length:2**(i+1)},(_,j)=>j.toString(2).padStart(i+1,'0'))).flat()];
 function df48Canonical(name){return String(name||'').replace(/\((USA|GB|IRE|CAN|FR|ARG|ITY|GER|AUS|JPN)\)/gi,'').replace(/^サラ\s*/,'').trim();}
 function df48PedigreeEntries(horseName){
  const name=df48Canonical(horseName);
