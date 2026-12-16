@@ -3324,6 +3324,10 @@ function applyWeather(){
  renderer.toneMappingExposure=currentRace?.venue==='新潟'?palette.exp*.88:palette.exp;
  if(mats.sun){mats.sun.color.set(palette.sun);mats.sun.intensity=palette.sunI;}
  if(mats.hemi){mats.hemi.intensity=palette.hemi;mats.hemi.color.set(cloudy?'#e4ecf2':'#d9ecff');mats.hemi.groundColor.set(palette.ground);}
+ const night=Number(currentRace?.month)===10;
+ const viewport=$('viewport');
+ if(viewport)viewport.style.setProperty('background-image',night?'radial-gradient(circle at 78% 16%, #fff6d5 0 1.4%, transparent 1.6%), radial-gradient(circle at 18% 12%, #fff 0 .15%, transparent .25%), radial-gradient(circle at 43% 22%, #fff 0 .12%, transparent .22%), radial-gradient(circle at 62% 8%, #fff 0 .15%, transparent .25%), linear-gradient(#07132e,#243b60)':'var(--df-v46-race-sky)','important');
+ if(night){renderer.toneMappingExposure=cloudy?1.16:1.22;if(mats.sun)mats.sun.intensity=2.85;if(mats.hemi)mats.hemi.intensity=1.35;}
  updateRaceOverlay();
 }
 
@@ -6137,7 +6141,8 @@ const zAt=d=>trackAt(d).z;
 // Ver.33: result rows always follow the actual complete finish order, never a fixed top-five board.
 const romanRank=n=>['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ'][n-1]||String(n);
 const ranks=()=>[...runners].sort((a,b)=>b.dist-a.dist||(a.finishedAt!=null&&b.finishedAt!=null?a.finishedAt-b.finishedAt:a.no-b.no));
-const formatTime=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+let df382ArenaClockScale=1.2;
+const formatTime=t=>{const ticks=Math.round(t*df382ArenaClockScale*10);return `${Math.floor(ticks/600)}:${((ticks%600)/10).toFixed(1).padStart(4,'0')}`;};
 // Ver.54: margin to the horse immediately in front, NOT the winner.
 // Convert the two finish timestamps to approximate horse lengths at their
 // average finish-line speed (2.4m per horse length). Unlike displayed tenths,
@@ -8942,11 +8947,11 @@ if(wetHold)target+=wetHold*(h.tactic==='逃げ'||h.tactic==='先行'?1:-.20)*cla
 // Enforce running-style positions from the break through the finish.
 // The move-up targets during the last stages preserve meaningful late passing.
 if(!Number.isFinite(h.tacticPositionRank))assignTacticPositions(runners);
-target+=tacticPositionDrive(h,order,p);
+target+=tacticPositionDrive(h,order,p)*(dfV30VsActive?1.25:1);
 // V26: regular races only; live leader-gap anticipation for both COM and owner.
 target+=df26AdaptivePositionDrive(h,order,p);
 // V14: prediction VS horses also make ability-based early pursuit decisions.
-target+=dfPredictionV14PursuitDrive(h,order);
+if(!finished.length)target+=dfPredictionV14PursuitDrive(h,order);
 // DBF V20: good-going equal-strength physical pace balancing (all race modes).
 target+=df20GoodEqualStrengthDrive(h,order,p);
 // DBF18: small temporary pace choice to open a safe outside passing gap.
@@ -8969,6 +8974,10 @@ if(h.df150 && elapsed<h.df150.startLag)target*=.10;
 target=Math.max(0,target);const onset=clamp(elapsed/2,0,1);target*=.4+.6*onset;
 // Late runners respond decisively to their bigger kick; position correction
 // above remains active regardless of this acceleration-response change.
+if(dfV30VsActive&&elapsed>2.8){
+ const wall=df150Front(h,order,df150RealLane(h),7);
+ if(wall)target=Math.min(target,Math.max(0,wall.velocity+Math.max(0,wall.dist-h.dist-DF150_MIN_LONG_GAP)*.35));
+}
 const accelerationResponse=finishingDrive>0?3.35:2;
 h.velocity=smooth(h.velocity,target,clamp(dt*accelerationResponse,0,1));const advance=df150DistanceAdvance(h,h.velocity*dt,order);const old=h.dist;h.dist=Math.min(TOTAL,h.dist+advance);
 df132NoteRaceProgress(h,old,h.dist);
@@ -11307,7 +11316,7 @@ const dfOfficialVSRecorder = (() => {
     if(active?.status==='newspaper_saved'){
       active.status='recording';
     }else active = {
-      schema:'derby-fantasy-official-vs-replay',version:2,
+      schema:'derby-fantasy-official-vs-replay',version:2,officialClockScale:1.2,
       raceId:'dfvs-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),
       createdAt:new Date().toISOString(),status:'recording',
       race:{name:String(currentRace?.name||'VS対戦レース'),venue:String(currentRace?.venue||'東京'),
@@ -11349,7 +11358,7 @@ const dfOfficialVSRecorder = (() => {
     record.durationMs=record.frames.at(-1)?.t||0;
     record.results=finished.map((h,i)=>({place:i+1,no:Number(h.no),
       name:String(raceDisplayHorseName(h.name)||'').slice(0,40),
-      timeSeconds:Number(h.finishedAt)||0,frameNo:Number(h.frameNo)||0,
+      timeSeconds:(Number(h.finishedAt)||0)*1.2,frameNo:Number(h.frameNo)||0,
       margin:i?finishMargin(finished[i-1],h):'―'}));
     lastRecord=record;
     const saved=await persist(record);
@@ -11418,7 +11427,7 @@ const dfOfficialVSPlayback = (() => {
       throw Error('保存された競馬新聞の形式が不正です。');
     return value;
   }
-  function clear(){current=null;positionMs=0;frameIndex=0;arming=false;frameClock=0;}
+  function clear(){current=null;positionMs=0;frameIndex=0;arming=false;frameClock=0;df382ArenaClockScale=1.2;}
   function isPrepared(){return !!current||arming;}
   function prepare(input){
     const value=validate(input);
@@ -11451,7 +11460,7 @@ const dfOfficialVSPlayback = (() => {
         throw Error('再生コースの生成が開催競馬場と一致しません。');}
     finally{arming=false;}
     if(!outcome?.ok)throw Error(outcome?.error||'再生画面の準備に失敗しました。');
-    current=value;frameIndex=0;positionMs=0;
+    current=value;df382ArenaClockScale=value.officialClockScale===1.2?1.2:1;frameIndex=0;positionMs=0;
     if(value.odds && typeof value.odds==='object'){
       // Keep original frozen odds; renderPreRaceGuide() recomputes them.
       currentPreRaceOdds=JSON.parse(JSON.stringify(value.odds));
@@ -11505,9 +11514,9 @@ const dfOfficialVSPlayback = (() => {
     for(const h of runners){
       const row=fixed.get(h.no);
       if(!row||!Number.isFinite(Number(row.timeSeconds)))continue;
-      const sinceGoal=playbackMs/1000-Number(row.timeSeconds);
+      const sinceGoal=playbackMs/1000-Number(row.timeSeconds)/df382ArenaClockScale;
       if(sinceGoal>=0){
-        h.finishedAt=Number(row.timeSeconds);
+        h.finishedAt=Number(row.timeSeconds)/df382ArenaClockScale;
         h.dist=TOTAL;
         const crossingSpeed=Math.max(10,Number(h.velocity)||0);
         h.runoutDist=Math.max(TOTAL,Math.min(TOTAL+GOAL_RUNOUT_METERS+100,
