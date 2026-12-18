@@ -951,22 +951,55 @@
     {
       "horseName": "ディープインパルス・予備1",
       "ownerName": "",
-      "prizeYen": 590000000,
+      "prizeYen": 655000000,
       "starts": 10,
       "raceResults": [
         {
-          "slot": 1497684,
+          "slot": 1497846,
           "raceName": "天皇賞（春）",
-          "place": 5,
-          "prizeYen": 30000000,
+          "place": 4,
+          "prizeYen": 45000000,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "シンボリルドルフィ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "3 1/4馬身"
+        },
+        {
+          "slot": 1497855,
+          "raceName": "菊花賞",
+          "place": 2,
+          "prizeYen": 80000000,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "ディープインパルス・予備1",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "2 1/2馬身"
+        },
+        {
+          "slot": 1497873,
+          "raceName": "菊花賞",
+          "place": 11,
+          "prizeYen": 0,
           "firstHorseName": "キタサンブラッキー",
           "secondHorseName": "シンボリルドルフィ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "1 1/2馬身"
+        },
+        {
+          "slot": 1497891,
+          "raceName": "菊花賞",
+          "place": 2,
+          "prizeYen": 80000000,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "ディープインパルス・予備1",
           "firstOwnerName": "",
           "secondOwnerName": "",
           "firstSecondMargin": "2 1/4馬身"
         },
         {
-          "slot": 1497693,
+          "slot": 1497909,
           "raceName": "菊花賞",
           "place": 2,
           "prizeYen": 80000000,
@@ -977,18 +1010,7 @@
           "firstSecondMargin": "3馬身"
         },
         {
-          "slot": 1497711,
-          "raceName": "菊花賞",
-          "place": 6,
-          "prizeYen": 0,
-          "firstHorseName": "キタサンブラッキー",
-          "secondHorseName": "ディープインパルス",
-          "firstOwnerName": "",
-          "secondOwnerName": "",
-          "firstSecondMargin": "3/4馬身"
-        },
-        {
-          "slot": 1497729,
+          "slot": 1497927,
           "raceName": "菊花賞",
           "place": 2,
           "prizeYen": 80000000,
@@ -999,7 +1021,7 @@
           "firstSecondMargin": "2 3/4馬身"
         },
         {
-          "slot": 1497747,
+          "slot": 1497945,
           "raceName": "菊花賞",
           "place": 2,
           "prizeYen": 80000000,
@@ -1007,54 +1029,21 @@
           "secondHorseName": "ディープインパルス・予備1",
           "firstOwnerName": "",
           "secondOwnerName": "",
-          "firstSecondMargin": "4馬身"
+          "firstSecondMargin": "3馬身"
         },
         {
-          "slot": 1497765,
+          "slot": 1497963,
           "raceName": "菊花賞",
           "place": 2,
           "prizeYen": 80000000,
           "firstHorseName": "ディープインパルス",
           "secondHorseName": "ディープインパルス・予備1",
-          "firstOwnerName": "",
-          "secondOwnerName": "",
-          "firstSecondMargin": "3 3/4馬身"
-        },
-        {
-          "slot": 1497783,
-          "raceName": "菊花賞",
-          "place": 2,
-          "prizeYen": 80000000,
-          "firstHorseName": "ディープインパルス",
-          "secondHorseName": "ディープインパルス・予備1",
-          "firstOwnerName": "",
-          "secondOwnerName": "",
-          "firstSecondMargin": "4馬身"
-        },
-        {
-          "slot": 1497801,
-          "raceName": "菊花賞",
-          "place": 2,
-          "prizeYen": 80000000,
-          "firstHorseName": "ディープインパルス",
-          "secondHorseName": "ディープインパルス・予備1",
-          "firstOwnerName": "",
-          "secondOwnerName": "",
-          "firstSecondMargin": "2馬身"
-        },
-        {
-          "slot": 1497819,
-          "raceName": "菊花賞",
-          "place": 8,
-          "prizeYen": 0,
-          "firstHorseName": "キタサンブラッキー",
-          "secondHorseName": "シンボリルドルフィ",
           "firstOwnerName": "",
           "secondOwnerName": "",
           "firstSecondMargin": "1 1/4馬身"
         },
         {
-          "slot": 1497837,
+          "slot": 1497981,
           "raceName": "菊花賞",
           "place": 2,
           "prizeYen": 80000000,
@@ -1062,7 +1051,18 @@
           "secondHorseName": "ディープインパルス・予備1",
           "firstOwnerName": "",
           "secondOwnerName": "",
-          "firstSecondMargin": "2馬身"
+          "firstSecondMargin": "3 1/4馬身"
+        },
+        {
+          "slot": 1497999,
+          "raceName": "菊花賞",
+          "place": 3,
+          "prizeYen": 50000000,
+          "firstHorseName": "ディープインパルス",
+          "secondHorseName": "シンボリルドルフィ",
+          "firstOwnerName": "",
+          "secondOwnerName": "",
+          "firstSecondMargin": "2 1/2馬身"
         }
       ]
     },
@@ -1238,7 +1238,7 @@
       "rank": 9,
       "horseName": "ディープインパルス・予備1",
       "ownerName": "",
-      "prizeYen": 590000000
+      "prizeYen": 655000000
     },
     {
       "rank": 10,
@@ -1452,103 +1452,103 @@
     },
     {
       "rank": 45,
+      "horseName": "テイエムオペラオン・予備1",
+      "ownerName": "",
+      "prizeYen": 20000000
+    },
+    {
+      "rank": 46,
       "horseName": "ソングライオン",
       "ownerName": "",
       "prizeYen": 18000000
     },
     {
-      "rank": 46,
+      "rank": 47,
       "horseName": "モーリスコ",
       "ownerName": "",
       "prizeYen": 18000000
     },
     {
-      "rank": 47,
+      "rank": 48,
       "horseName": "ロードカナリア・予備2",
       "ownerName": "",
       "prizeYen": 17000000
     },
     {
-      "rank": 48,
+      "rank": 49,
       "horseName": "ダイワスカーレッタ・予備1",
       "ownerName": "",
       "prizeYen": 16500000
     },
     {
-      "rank": 49,
+      "rank": 50,
       "horseName": "エアグルービー・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 50,
+      "rank": 51,
       "horseName": "オルフェーブル・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 51,
+      "rank": 52,
       "horseName": "クロワデュノワール・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 52,
+      "rank": 53,
       "horseName": "グラスパンダー・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 53,
+      "rank": 54,
       "horseName": "グラスパンダー・予備2",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 54,
+      "rank": 55,
       "horseName": "グランアレグリラ・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 55,
+      "rank": 56,
       "horseName": "グランアレグリラ・予備2",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 56,
+      "rank": 57,
       "horseName": "コントレイン",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 57,
+      "rank": 58,
       "horseName": "コントレイン・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 58,
+      "rank": 59,
       "horseName": "スペシャルウインク・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 59,
+      "rank": 60,
       "horseName": "ソングライオン・予備1",
       "ownerName": "",
       "prizeYen": 0
     },
     {
-      "rank": 60,
-      "horseName": "ソングライオン・予備2",
-      "ownerName": "",
-      "prizeYen": 0
-    },
-    {
       "rank": 61,
-      "horseName": "テイエムオペラオン・予備1",
+      "horseName": "ソングライオン・予備2",
       "ownerName": "",
       "prizeYen": 0
     },
