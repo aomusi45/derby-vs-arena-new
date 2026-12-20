@@ -1119,6 +1119,7 @@ function df132PrepareSecretaryAdvice(){
 }
 
 function seedRace(){
+ arena15Eligible=null;
  // Updated: every new race starts at 2x; playback controls remain selectable.
  speed=2;
  document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',b.dataset.speed==='2'));
@@ -1133,7 +1134,7 @@ function seedRace(){
  resultRevealStart=null;resultVisibleRows=0;$('result').setAttribute('aria-hidden','true');if($('df132SecretaryAdvice'))$('df132SecretaryAdvice').hidden=true;lastCameraShot='';dfV52Director.reset();df26GoalCamera.reset();dfFollowCamera.active=false;dfFollowCamera.no=null;dfFollowCamera.roster=null;sideCamState={active:false,focusNos:[],nextRefresh:0,center:new THREE.Vector3(),look:new THREE.Vector3(),fov:0,lateral:0,height:0,along:0};gateOpen=0;raceNo++;elapsed=0;realTime=0;finished=[];df140FirstGoalAt=0;dfNormalAllFinishedAt=0;dfNormalWaitingForEnd=false;dfNormalShowFinishButton(false);pauseResumeState='running';resetRaceNarration();runners.forEach((h,i)=>{h.dist=0;h.runoutDist=0;h.velocity=0;h.lane=df75RaceGateLane(i);h.targetLane=h.lane;h.stamina=1;h.finishedAt=null;h.phase=Math.random()*6.28;h.gaitCycle=(h.phase/(2*Math.PI))%1;h.performanceFactor=raceStabilityFactor(h);h.distanceOutside=Math.max(0,h.aptMin-TOTAL,TOTAL-h.aptMax);h.distanceFactor=distanceFactor(h);h.goingFactor=goingFactor(h);h.age=ageForRace(h,currentRace);h.growthFactor=(h.owner||isSpecial125(h))?1:ageGrowthFactor(h.growth,h.age);const aptitudeScale=h.performanceFactor*h.distanceFactor*h.goingFactor*h.growthFactor*conditionRaceMultiplier(h)*df28RaceFormFactor(h)*powerMultiplier(h);h.raceSp=skillAdjustedStat(h,'sp')*aptitudeScale;h.raceSta=skillAdjustedStat(h,'sta')*aptitudeScale;h.raceKick=skillAdjustedStat(h,'kick')*aptitudeScale;h.raceEarly=h.early*aptitudeScale;h.raceSustain=h.sustain*aptitudeScale;h.raceGrit=h.grit*aptitudeScale;h.masterRace=masterV2RaceModifiers(h);
  h.df132Diag=h.owner?{distance:h.distanceFactor,going:h.goingFactor,
   form:df28RaceFormFactor(h),stability:h.performanceFactor,samples:[]}:null;
- h.df171KickTarget=undefined;h.df171KickStart=undefined;h.df171Gap=0;h.dfV10LeadGapArmed=false;
+ h.df171KickTarget=undefined;h.df171KickStart=undefined;h.df171Gap=0;h.arena15Hold=null;h.arena15Recover=false;h.arena15Chase=null;h.arena15Obs=null;
  h.variant=0;h.df20GoodFinishingNoise=(Math.random()-.5)*1.65;h.decision=.5+Math.random();h.root.position.copy(trackOffset(0,dfV47VisualLane(h.lane)));h.root.rotation.y=dfV47World?Math.atan2(headingAt(0).x,headingAt(0).z):0;if(h.action)h.action.reset().play();h.mixer.setTime(h.phase*.1)});assignTacticBalanceBonuses(runners);assignTacticPositions(runners);df150RaceEvents=[];runners.forEach(df150Seed);race='idle';$('start').textContent='▶ レース開始';$('start').disabled=false;syncPauseButton();df103Subtitle('出走準備が整いました。レース開始で発走します。');$('result').classList.remove('visible');$('resultrows').innerHTML='';motionStarted=false;updateGateAnimation(1);updateHUD();setCam(true);}
 // Ver.171: same ability-scaled late kick, launched earlier when real race gaps
 // demand it. A horse still tires, can be blocked, and is never promised a win.
@@ -1612,38 +1613,62 @@ function df150SecretaryComment(h,rank){
 // ===== End Ver.150 racing model =====
 
 const DF_V10_HORSE_LENGTH_METERS=2.4;
-function dfV10LeaderGapDrive(h,order){
- if(!order.length||order[0]!==h||h.finishedAt!==null){
-  h.dfV10LeadGapArmed=false;return 0;
+// Official arena: one chase activation per horse; frame-start leader snapshot.
+const arena15Keys=['raceSp','raceSta','raceKick','raceEarly','raceSustain','raceGrit'];
+let arena15Eligible=null;
+function arena15Step(order,dt){
+ if(finished.length||order.length<2)return;
+ if(arena15Eligible===null)arena15Eligible=new Set((currentPreRaceOdds?.horse||[]).slice(0,5).map(x=>Number(x.no)));
+ const lead=order[0],rem=TOTAL-lead.dist;
+ for(const h of order){
+  h.arena15Obs={dist:h.dist,velocity:h.velocity,accel:h.arena15Obs&&dt>0?Math.max(0,(h.velocity-h.arena15Obs.velocity)/dt):0};
+  if(h!==lead){h.arena15Hold=null;h.arena15Recover=false;}
  }
- const remaining=TOTAL-h.dist;
- if(remaining>800||remaining<=120||order.length<2)return 0;
- const next=order.find(o=>o!==h&&o.finishedAt===null);
- if(!next)return 0;
- const gap=Math.max(0,h.dist-next.dist);
- const holdGap=3*DF_V10_HORSE_LENGTH_METERS;
- const reactGap=2*DF_V10_HORSE_LENGTH_METERS;
- if(gap>=holdGap-.001)h.dfV10LeadGapArmed=true;
- if(!h.dfV10LeadGapArmed)return 0;
- // Gradually relinquish pacing control before the original final sprint.
- const finalFade=clamp((remaining-120)/140,0,1);
- if(gap>=holdGap-.001){
-  if(gap<=holdGap+.001)return 0;
-  // Conserve a little energy when safely ahead; a strong horse may still pull
-  // farther away, since this is a modest speed choice rather than a gap cap.
-  return -clamp((gap-holdGap)*.070,0,.40)*finalFade;
+ for(const h of order){
+  if(h===lead||h.finishedAt!==null||h.arena15Chase||!arena15Eligible.has(Number(h.no)))continue;
+  const gap=lead.dist-h.dist;
+  if(!((rem<=400&&Number.isFinite(lead.arena15Hold))||(rem<=800&&gap>=9.6)||(rem<=1000&&gap>=12)))continue;
+  h.arena15Chase={leader:lead,lateNew:rem<=400,stopped:false,seconds:0,points:0,bonus:0,base:arena15Keys.map(k=>h[k]),factor:h.performanceFactor,stability:clamp(Number(h.stability)||0,0,100)};
  }
- // The original sp/sta/kick are already realized for condition, stability,
- // distance, weight and form in seedRace. Do not apply those twice.
- const ability=.48*h.raceSp+.27*h.raceSta+.25*h.raceKick;
- const available=clamp((ability-73)/42,0,1)*clamp((h.stamina-.20)/.62,0,1);
- if(available<=0)return 0;
- const trim=clamp((holdGap-gap)/(holdGap-reactGap),0,1)*.24;
- const renewed=gap<=reactGap?(.48+.60*clamp((reactGap-gap)/reactGap,0,1)):0;
- return (trim+renewed)*available*finalFade;
+ for(const h of order){
+  const e=h.arena15Chase;if(!e||e.stopped||h.finishedAt!==null)continue;
+  if(h===lead||h.dist>=e.leader.dist){e.stopped=true;continue;}
+  e.seconds+=dt;const points=Math.floor(e.seconds+1e-9);if(points===e.points)continue;
+  e.bonus+=(points-e.points)*(e.lateNew?.09:rem<=200?.07:rem<=400?.05:.04);e.points=points;
+  const m=1+e.bonus,roll=e.stability<100?clamp((e.factor*100-e.stability)/(100-e.stability),0,1):1;
+  const minimum=Math.min(100,e.stability*m),factor=(minimum+(100-minimum)*roll)/100;
+  arena15Keys.forEach((k,i)=>h[k]=e.base[i]*m*(e.factor>0?factor/e.factor:1));
+ }
+}
+function arena15ChasePace(h,target){
+ const e=h.arena15Chase;if(!e||!(e.bonus>0))return target;
+ if(Number.isFinite(e.passPace))return Math.min(target,e.passPace);
+ const o=e.leader.arena15Obs,self=h.arena15Obs;if(!o||!self||e.leader.finishedAt!==null)return target;
+ const gap=o.dist-self.dist;
+ if(gap<0){e.passPace=Math.max(0,self.velocity);return Math.min(target,e.passPace);}
+ return Math.min(target,Math.max(0,o.velocity+.30)+gap*.25);
+}
+function arena15LeaderPace(h,order,ability,target){
+ const rem=TOTAL-h.dist, self=h.arena15Obs;
+ if(order[0]!==h||rem>1000||rem<=100||!self||elapsed<2.2||(h.df150&&elapsed<h.df150.startLag)){h.arena15Hold=null;h.arena15Recover=false;return target;}
+ const margin=15*DF_V10_HORSE_LENGTH_METERS,react=14*DF_V10_HORSE_LENGTH_METERS;
+ let gap=Infinity,risk=Infinity,rival=null,threat=false;
+ for(const o of order){if(o===h||o.finishedAt!==null||!o.arena15Obs)continue;
+  const obs=o.arena15Obs,g=self.dist-obs.dist,c=obs.velocity-self.velocity,trend=clamp(obs.accel-self.accel,0,2),projected=g-Math.max(0,c)*3-trend*4.5;
+  gap=Math.min(gap,g);if(projected<risk){risk=projected;rival=obs;}
+  if(g<=react||((c>.05||trend>.05)&&projected<=react))threat=true;
+ }
+ if(!rival)return target;
+ if(h.arena15Recover&&gap>=margin){h.arena15Recover=false;h.arena15Hold=self.velocity;}
+ else if(threat){h.arena15Recover=true;h.arena15Hold=null;}
+ else if(gap>=margin&&!Number.isFinite(h.arena15Hold))h.arena15Hold=self.velocity;
+ const cap=Math.max(0,ability);
+ if(h.arena15Recover)return Math.min(cap,Math.max(target,self.velocity,rival.velocity+.45));
+ if(Number.isFinite(h.arena15Hold))return Math.min(cap,h.arena15Hold);
+ return target;
 }
 
-function doRace(dt){const previousElapsed=elapsed;elapsed+=dt;const order=ranks();const duelDrives=calculateDuelDrives();
+function doRace(dt){const previousElapsed=elapsed;elapsed+=dt;const order=ranks();arena15Step(order,dt);const duelDrives=calculateDuelDrives();
 // DERBY COPY V14: one-time inner-lane activation only. COM plans before owner;
 // race speed, stamina and finishing updates still run in their original order.
 const df14StartLaneOrder=previousElapsed<2.2&&elapsed>=2.2;
@@ -1693,7 +1718,7 @@ target+=goingTacticFinishDrive(h,TOTAL-h.dist)*(currentGoing==='良'?1:currentGo
 target+=masterV2FinishDrive(h,order,TOTAL-h.dist);
 // Brief, ability-weighted exchanges of pace between adjacent horses in the last 400m.
 target+=duelDrives.get(h.no)||0;
-target+=dfV10LeaderGapDrive(h,order);
+
 // The minority-group bonus is intentionally small, and never cancels distance penalties.
 target+=h.tacticBalanceBonus*h.distanceFactor;
 // Rare upset conditions: late surge, pace collapse, wet-track fatigue.
@@ -1712,6 +1737,7 @@ h.stamina=clamp(h.stamina-(.0036+.0014*Math.max(0,target-16))*(92/Math.max(40,h.
 // This changes actual travelled distances/timestamps, not displayed margins.
 const cruisingPace=16.35-GOING_TRACK_DRAG[currentGoing];
 target=cruisingPace+(target-cruisingPace)*0.59;
+const arena15Natural=target;
 const packMiddle=order[Math.floor(order.length/2)].dist;
 const packResponse=clamp((packMiddle-h.dist)*0.035,-0.75,0.75);
 const packPhase=p<.72?1:p<.93?(1-(p-.72)/.21*(1-0.52)):0.52;
@@ -1754,6 +1780,9 @@ if(dfV30VsActive&&elapsed>2.8){
  const wall=df150Front(h,order,df150RealLane(h),7);
  if(wall)target=Math.min(target,Math.max(0,wall.velocity+Math.max(0,wall.dist-h.dist-DF150_MIN_LONG_GAP)*.35));
 }
+target=arena15ChasePace(h,target);
+// Final leader priority; natural ability includes fatigue and course effects.
+if(order[0]===h)target=arena15LeaderPace(h,order,Math.min(Math.max(0,arena15Natural),arena15ChasePace(h,Infinity)),target);
 const accelerationResponse=finishingDrive>0?3.35:2;
 h.velocity=smooth(h.velocity,target,clamp(dt*accelerationResponse,0,1));const advance=df150DistanceAdvance(h,h.velocity*dt,order);const old=h.dist;h.dist=Math.min(TOTAL,h.dist+advance);
 df132NoteRaceProgress(h,old,h.dist);
