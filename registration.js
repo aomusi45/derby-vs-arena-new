@@ -466,6 +466,28 @@
       earnedPrize:num(horse.prize??snapshot.career?.prize,0,0,10000000000000),
       going:Object.fromEntries(['良','稍重','重','不良'].map(k=>[k,num(going[k],100,0,200)]))
     };
+    const main=snapshot.df32MainJockey??horse.df32MainJockey??'';
+    const profile=snapshot.df32MainJockeySkills??horse.df32MainJockeySkills??null;
+    if(main){
+      if(typeof main!=='string'||main.length>60||!profile||profile.name!==main)throw Error('騎手データが不正です。');
+      runner.df32MainJockey=main;
+      runner.df32MainJockeySkills=profile;
+      runner.df463MainJockeyName=main==='オーナー騎手'?String(snapshot.df463MainJockeyName??horse.df463MainJockeyName??snapshot.ownerName??main).trim()||main:main;
+      if(runner.df463MainJockeyName.length>60)throw Error('騎手名が不正です。');
+      if(main==='オーナー騎手'){
+        const t=snapshot.df462OwnerJockey??horse.df462OwnerJockey;
+        const keys=['early','speed','burst','guts','sustain','stamina'];
+        if(!t||!Number.isSafeInteger(t.g1Wins)||t.g1Wins<0)throw Error('騎手育成データが不正です。');
+        const level=Math.min(13,1+Math.floor(t.g1Wins/10));
+        if(t.level!==level||!t.points||keys.some(k=>!Number.isInteger(t.points[k])||t.points[k]<0||t.points[k]>20))throw Error('騎手ポイントが不正です。');
+        const points=Object.fromEntries(keys.map(k=>[k,t.points[k]]));
+        const unspent=(level-1)*5-Object.values(points).reduce((a,b)=>a+b,0);
+        if(unspent<0||!Array.isArray(t.skills)||t.skills.length>Math.floor((level-1)/3))throw Error('騎手育成データが不正です。');
+        const skills=[];
+        for(const n of t.skills){const prev=skills[skills.length-1];if(!n||!Number.isInteger(n.col)||!Number.isInteger(n.row)||n.col<0||n.col>5||n.row<0||n.row>3||(!prev&&n.row!==0)||(prev&&(Math.abs(prev.col-n.col)>1||Math.abs(prev.row-n.row)>1))||skills.some(x=>x.col===n.col&&x.row===n.row))throw Error('騎手スキルが不正です。');skills.push({col:n.col,row:n.row});}
+        runner.df462OwnerJockey={g1Wins:t.g1Wins,level,points,unspent,skills};
+      }
+    }
     if(runner.aptMin>runner.aptMax)throw Error('距離適性の範囲が不正です。');
     // The current DBF game can embed an owner's public name in its VS JSON.
     // Older exports have none; the player can enter a public name separately.

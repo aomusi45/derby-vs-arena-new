@@ -115,6 +115,34 @@ def normalize(row: dict) -> dict:
             raise ValueError('Invalid VS jockey data')
         runner['df32MainJockey'] = jockey
         runner['df32MainJockeySkills'] = dict(skills)
+    if jockey:
+        display = source.get('df463MainJockeyName', jockey) if jockey == 'オーナー騎手' else jockey
+        if not isinstance(display, str) or not 1 <= len(display) <= 60 or any(ord(c)<32 or ord(c)==127 for c in display):
+            raise ValueError('Invalid VS jockey name')
+        runner['df463MainJockeyName'] = display
+        if jockey == 'オーナー騎手':
+            t = source.get('df462OwnerJockey')
+            if not isinstance(t, dict) or type(t.get('g1Wins')) is not int or not 0 <= t['g1Wins'] <= 9007199254740991:
+                raise ValueError('Invalid owner jockey wins')
+            level = min(13, 1+t['g1Wins']//10)
+            keys = ('early','speed','burst','guts','sustain','stamina')
+            points = t.get('points')
+            if t.get('level') != level or not isinstance(points, dict) or any(type(points.get(k)) is not int or not 0 <= points[k] <= 20 for k in keys):
+                raise ValueError('Invalid owner jockey points')
+            points = {k:points[k] for k in keys}
+            unspent = (level-1)*5-sum(points.values())
+            nodes = t.get('skills')
+            if unspent < 0 or not isinstance(nodes,list) or len(nodes) > (level-1)//3:
+                raise ValueError('Invalid owner jockey budget')
+            path = []
+            for n in nodes:
+                if not isinstance(n,dict) or type(n.get('col')) is not int or type(n.get('row')) is not int or not 0 <= n['col'] <= 5 or not 0 <= n['row'] <= 3:
+                    raise ValueError('Invalid owner jockey skill')
+                node = {'col':n['col'],'row':n['row']}
+                if node in path or (not path and node['row'] != 0) or (path and any(abs(node[k]-path[-1][k])>1 for k in node)):
+                    raise ValueError('Invalid owner jockey path')
+                path.append(node)
+            runner['df462OwnerJockey'] = dict(g1Wins=t['g1Wins'],level=level,points=points,unspent=unspent,skills=path)
     runner['isCom'] = False
     submitted_at = row.get('updatedAt', '')
     registered_week = jst_week_index(timestamp_us(submitted_at)//1000)

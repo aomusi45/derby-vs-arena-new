@@ -113,6 +113,12 @@ def build_game(card: dict) -> str:
     if original.count(old_stats) != 1:
         raise ValueError('Official VS COM ability adjustment point mismatch')
     original = original.replace(old_stats, new_stats, 1)
+    # V468 owner jockey: race-only snapshot adjustment, after rider assignment.
+    owner_patches = [('function assignRaceRiders(chosen,card){', "const DF461_RACE_KEYS={early:'early',speed:'sp',burst:'kick',guts:'grit',sustain:'sustain',stamina:'sta'};\nfunction df461Redistribute(h,points){\n const keys=Object.keys(DF461_RACE_KEYS),out={...h};\n const total=keys.reduce((a,k)=>a+(Number(points?.[k])||0),0);\n if(!total)return out;\n const zero=keys.filter(k=>!Number(points?.[k]));const donors=zero.length?zero:keys;\n for(const k of keys){const stat=DF461_RACE_KEYS[k];out[stat]=Number(h[stat])+(Number(points?.[k])||0)-(donors.includes(k)?total/donors.length:0);}\n return out;\n}\nfunction df461ApplyVsSkills(h,skills){\n const out={...h},keys=Object.keys(DF461_RACE_KEYS),rates=[3,5,7,10],totals=Array(6).fill(0),seen=[];\n for(const n of Array.isArray(skills)?skills:[]){\n  if(seen.length>=4||!n||!Number.isInteger(n.col)||!Number.isInteger(n.row)||n.col<0||n.col>5||n.row<0||n.row>3)break;\n  const prev=seen[seen.length-1];\n  if((!prev&&n.row!==0)||(prev&&(Math.abs(prev.col-n.col)>1||Math.abs(prev.row-n.row)>1))||seen.some(x=>x.col===n.col&&x.row===n.row))break;\n  seen.push(n);totals[n.col]+=rates[n.row];\n }\n keys.forEach((k,i)=>{if(totals[i])out[DF461_RACE_KEYS[k]]=Number(h[DF461_RACE_KEYS[k]])*(1+totals[i]/100);});\n return out;\n}\nfunction arenaOwnerStats(h){if(h.df462VsApplied||!h.dfV30VsHorse||h.isCom||h.df462OwnerAssigned!==true||h.df32MainJockey!=='オーナー騎手'||!h.df462OwnerJockey)return h;const points=Object.fromEntries(Object.keys(DF461_RACE_KEYS).map(k=>[k,Math.max(0,Math.min(20,Math.floor(Number(h.df462OwnerJockey.points?.[k])||0)))]));if(Object.values(points).reduce((a,b)=>a+b,0)>60)return h;return {...df461ApplyVsSkills(df461Redistribute(h,points),h.df462OwnerJockey.skills),df462VsApplied:true};}\nfunction assignRaceRiders(chosen,card){"), ('  const history=[horse.df32MainJockey,', "  horse.df462OwnerAssigned=false;\n  const ownerKey='arena-owner:'+horse.df462RiderKey;\n  if(horse.dfV30VsHorse&&!horse.isCom&&horse.df32MainJockey==='オーナー騎手'&&horse.df462OwnerJockey&&horse.df462RiderKey&&!used.has(ownerKey)){used.add(ownerKey);horse.df462OwnerAssigned=true;horse.jockey=horse.df463MainJockeyName||'オーナー騎手';horse.jockeyHistory=false;horse.jockeySkills={name:horse.jockey,startSkill:97,paceSkill:97,calmSkill:97,timingSkill:97,finishSkill:97,escapeSkill:97,frontSkill:97,stalkSkill:97,closerSkill:97,start:.97,position:.97,pace:.97,finish:.97,overall:1,skillTotal:873};continue;}\n  const history=[horse.df32MainJockey,"), ("df32MainJockey:row.df32MainJockey||'',df32MainJockeySkills:row.df32MainJockeySkills||null,isCom:!!row.isCom", "df32MainJockey:row.df32MainJockey||'',df32MainJockeySkills:row.df32MainJockeySkills||null,df462OwnerJockey:row.df462OwnerJockey||null,df463MainJockeyName:row.df463MainJockeyName||'',df462RiderKey:row.df462RiderKey||null,isCom:!!row.isCom"), ('DEF=picked.map((h,i)=>({...makeStarter(h.name,i,h),', 'DEF=picked.map((h,i)=>({...makeStarter(h.name,i,arenaOwnerStats(h)),')]
+    for old, new in owner_patches:
+        if original.count(old) != 1:
+            raise ValueError("Owner jockey engine patch mismatch: " + old[:80])
+        original = original.replace(old, new, 1)
     # Only the official production's roster SOURCE is switched. The original
     # physics, motion, camera, finish and recorder remain untouched.
     # Arena-only S/SS equal-weight lottery. Do not change the normal game's
@@ -128,7 +134,7 @@ def build_game(card: dict) -> str:
         (!card.female||x.runner.sex==='牝')).slice(0,18);
       const usedNames=new Set(selected.map(x=>x.runner.name));
       const field=selected.map(x=>({...x.runner,registrationId:x.registrationId,
-        ownerName:x.ownerName||'',isCom:false}));
+        ownerName:x.ownerName||'',df462RiderKey:x.ownerUid||'',isCom:false}));
       const officialAge=(horse)=>{
         const [debut,last]=registryAgeLimits(horse);
         const age=card.ages==='2'?2:card.ages==='3'?3:
