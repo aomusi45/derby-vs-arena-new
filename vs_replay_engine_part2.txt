@@ -1293,7 +1293,7 @@ function df28GritPlanRightOfWay(order){
  for(const challenger of active){
   const front=df150Front(challenger,active,df150RealLane(challenger),16);
   if(!front||!front.df150||!(Number(challenger.raceGrit)>Number(front.raceGrit))||
-     df76AbilityClosing(challenger,front,df76FinalCornerFree(challenger))<=.15)continue;
+     df76AbilityClosing(challenger,front,challenger.dist/TOTAL>.76)<=.15)continue;
   const a=front.df150;
   const already=active.find(h=>h.no===a.df28YieldFor);
   // Serve an existing higher-priority request before another horse.
