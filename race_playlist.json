@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1498081,
-      "intervalMinutes": 20,
-      "name": "NHKマイルカップ",
-      "horseKeys": []
-    },
-    {
       "slot": 1498082,
       "intervalMinutes": 20,
       "name": "ヴィクトリアマイル",
@@ -1918,9 +1912,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1797783453173,
-    "nextSlot": 1498153,
+    "asOfMs": 1797783851510,
+    "nextSlot": 1498154,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
