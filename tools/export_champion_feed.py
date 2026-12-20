@@ -10,6 +10,18 @@ import registered_horses
 FEED='dbf-champion-feed-v1.json'
 KEYS=STATS+('name','sex','coatType','age','growth','tactic','bestDistance','aptMin','aptMax','health','temperament','going')
 
+def owner_rider_fields(r):
+    if r.get('df32MainJockey') != 'オーナー騎手': return {}
+    t=r.get('df462OwnerJockey')
+    if not isinstance(t,dict): return {}
+    p=t.get('points'); keys=('early','speed','burst','guts','sustain','stamina')
+    if not isinstance(p,dict) or any(type(p.get(k)) is not int or not 0<=p[k]<=20 for k in keys): return {}
+    wins=t.get('g1Wins')
+    if type(wins) is not int or wins<0 or sum(p[k] for k in keys)>5*min(12,wins//10): return {}
+    name=r.get('df463MainJockeyName')
+    if not isinstance(name,str) or not name.strip() or len(name)>60: return {}
+    return {'arenaOwnerPoints':{k:p[k] for k in keys},'arenaOwnerRider':name.strip()}
+
 def candidate_for_week(token, week, identity, expected):
     index=(date.fromisoformat(week)-date(1970,1,1)).days//7
     for key in (f'{identity}_{index}', identity):
@@ -30,6 +42,7 @@ def weekly_rows(token, week):
         r=_firestore_value(f['roster'])
         if r.get('name')!=horse['horseName'] or r.get('sex') not in ('牡','牝','セ') or r.get('tactic') not in ('逃げ','先行','差し','追込'): continue
         row={k:r[k] for k in KEYS}
+        row.update(owner_rider_fields(r))
         row['going']={k:r['going'][k] for k in ('良','稍重','重','不良')}
         if any(type(row[k]) not in (int,float) or not math.isfinite(row[k]) or not 0<=row[k]<=500 for k in STATS): continue
         if not 800<=row['aptMin']<=row['aptMax']<=4000: continue
@@ -57,6 +70,7 @@ def build(token):
             if any(type(r.get(k)) not in (int,float) or not math.isfinite(r[k]) or not 0<=r[k]<=500 for k in STATS): continue
             saved={'generation':int(f['generation']['integerValue'])}
         row={k:r[k] for k in KEYS}
+        row.update(owner_rider_fields(r))
         row['going']={k:r['going'][k] for k in ('良','稍重','重','不良')}
         for k in STATS+('bestDistance','aptMin','aptMax','health','temperament','age'):
             if type(row[k]) not in (int,float) or not math.isfinite(row[k]): raise ValueError('Invalid numeric field '+k)
