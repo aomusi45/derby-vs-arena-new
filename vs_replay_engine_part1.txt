@@ -393,7 +393,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#27425c,#061321 62%)}
  radial-gradient(circle at 34% 10%,rgba(255,255,255,.11),transparent 14%);
  filter:blur(8px)}
 .weather-fx.rain{background:linear-gradient(to bottom,rgba(108,123,134,.22),rgba(73,84,95,.08) 60%,rgba(56,66,72,.06))}
-.weather-fx.rain::after{background:repeating-linear-gradient(112deg,rgba(255,255,255,.28) 0 1px,transparent 1px 11px);opacity:.30;animation:rainSlide .45s linear infinite}
+.weather-fx.rain::after{display:none;background:repeating-linear-gradient(112deg,rgba(255,255,255,.28) 0 1px,transparent 1px 11px);opacity:.30;animation:rainSlide .45s linear infinite}
 @keyframes rainSlide{from{transform:translateY(-20px)}to{transform:translateY(20px)}}
 .race-overlay{position:absolute;left:10px;top:10px;z-index:2;max-width:min(78%,460px);padding:9px 12px 10px;border-radius:8px;background:linear-gradient(180deg,rgba(9,21,35,.82),rgba(17,43,68,.70));border:1px solid rgba(212,186,126,.72);box-shadow:0 6px 18px rgba(0,0,0,.28);color:#f7f5ec;pointer-events:none}
 .race-overlay-venue{font-size:11px;letter-spacing:.08em;color:#ecd399;font-weight:900}
@@ -3294,9 +3294,39 @@ function updateRaceOverlay(){
  name.textContent=`${currentRace.venue?currentRace.venue+'競馬場　':''}${currentRace.name} ${currentRace.grade||''}`.trim();
  meta.textContent=`${currentRace.surface||'芝'}${TOTAL}m　｜　${currentWeather}　｜　馬場：${currentGoing}`;
 }
+let df203WeatherFrame=0;
+function df203WeatherParticles(fx,kind){
+ cancelAnimationFrame(df203WeatherFrame);if(!fx)return;fx.replaceChildren();
+ if(!kind)return;
+ const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';fx.append(c);
+ const ctx=c.getContext('2d');if(!ctx)return;
+ const seasonal=kind!=='rain'&&kind!=='snow';
+ const leafKind=kind==='leaf'||kind==='novLeaf';
+ const loose=kind==='snow'||kind==='lightSnow'||leafKind;
+ function resetLoose(p,initial=false){p.x=visualRandom();p.y=initial?visualRandom():-.02-visualRandom()*.12;p.z=.3+visualRandom()*.71;p.fall=.055+visualRandom()*.14;p.phase=visualRandom()*6.283;p.sway=.012+visualRandom()*.085;p.freq=.45+visualRandom()*2.2;p.drift=(visualRandom()-.5)*.06;p.spin=(visualRandom()-.5)*4;p.angle=visualRandom()*6.283;p.wait=initial?visualRandom()*1.8:visualRandom()*2.5;if(leafKind){p.shape=Math.floor(visualRandom()*3);p.tint=Math.floor(visualRandom()*7);}return p;}
+ // V229: independent visual randomness, never consume race RNG.
+ const seed=new Uint32Array(1);crypto.getRandomValues(seed);let rng=seed[0]||1;
+ function visualRandom(){rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;return (rng>>>0)/4294967296;}
+ const particles=Array.from({length:kind==='rain'?(currentGoing==='不良'?95:currentGoing==='重'?70:43):kind==='snow'?38:kind==='lightSnow'?11:kind==='petal'?26:kind==='novLeaf'?19:45},(_,i)=>loose?resetLoose({},true):seasonal?{x:visualRandom(),y:visualRandom(),z:.3+visualRandom()*.71,fall:.085+visualRandom()*.07,phase:visualRandom()*6.283}:({x:((i*73)%101)/101,y:((i*37)%103)/103,z:.3+((i*19)%71)/100}));let last=0;
+ function frame(t){if(!c.isConnected)return;const w=Math.max(1,fx.clientWidth),h=Math.max(1,fx.clientHeight);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ const dt=Math.min(.05,(t-(last||t))/1000);last=t;ctx.clearRect(0,0,w,h);
+ if(fx.offsetParent!==null){for(const p of particles){if(loose){if(p.wait>0){p.wait-=dt;continue;}p.y+=dt*p.fall*p.z;p.x=(p.x+dt*(p.drift+p.sway*Math.sin(t*.001*p.freq+p.phase))+1)%1;p.angle+=dt*p.spin;if(p.y>1.02){resetLoose(p);continue;}}else if(seasonal){p.y+=dt*p.fall*p.z;p.x=(p.x+dt*.05*Math.sin(t*.001+p.phase)+1)%1;if(p.y>1.02){p.y=-visualRandom()*.15;p.x=visualRandom();p.fall=.085+visualRandom()*.07;p.phase=visualRandom()*6.283;}}else{p.y=(p.y+dt*(kind==='rain'?1.2*p.z:.12*p.z))%1;p.x=(p.x+dt*(kind==='rain'?-.22:.05*Math.sin(t*.001+p.z*8))+1)%1;}const x=p.x*w,y=p.y*h;
+ if(kind==='rain'){const len=4+9*p.z;const g=ctx.createLinearGradient(x,y,x-3*p.z,y+len);g.addColorStop(0,'rgba(225,240,255,0)');g.addColorStop(.75,`rgba(225,240,255,${p.z*.65})`);g.addColorStop(1,'rgba(225,240,255,0)');ctx.strokeStyle=g;ctx.lineWidth=.35+p.z*.45;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3*p.z,y+len);ctx.stroke();}
+ else if(leafKind){ctx.save();ctx.translate(x,y);ctx.rotate(p.angle);ctx.scale(2+p.z*3,2+p.z*3);ctx.fillStyle=['#bd251b','#e04422','#ef781c','#f4b52c','#f5d34d','#a64b24','#d95b35'][p.tint];ctx.beginPath();
+ if(p.shape===0){const pts=[[0,-1.25],[.19,-.66],[.55,-.91],[.48,-.38],[1,-.48],[.72,.03],[.92,.22],[.35,.35],[.25,.67],[0,.49],[-.25,.67],[-.35,.35],[-.92,.22],[-.72,.03],[-1,-.48],[-.48,-.38],[-.55,-.91],[-.19,-.66]];pts.forEach(([xx,yy],j)=>j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy));}
+ else if(p.shape===1){ctx.moveTo(0,.58);ctx.quadraticCurveTo(-1.35,-.1,-.93,-.72);ctx.quadraticCurveTo(-.55,-1.05,-.08,-.8);ctx.lineTo(0,-.55);ctx.lineTo(.08,-.8);ctx.quadraticCurveTo(.55,-1.05,.93,-.72);ctx.quadraticCurveTo(1.35,-.1,0,.58);}
+ else{ctx.moveTo(0,-1.2);ctx.quadraticCurveTo(1.25,-.1,0,.85);ctx.quadraticCurveTo(-1.25,-.1,0,-1.2);}
+ ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(110,55,15,.65)';ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(0,.95);ctx.lineTo(0,p.shape===1?-.5:-.85);ctx.stroke();ctx.restore();}
+ else if(kind==='lightSnow'){ctx.fillStyle=`rgba(255,255,255,${.45+p.z*.45})`;ctx.beginPath();ctx.arc(x,y,0.35+0.8*p.z,0,Math.PI*2);ctx.fill();}
+ else{ctx.fillStyle=kind==='snow'?`rgba(255,255,255,${p.z})`:kind==='petal'?'rgba(255,195,215,.75)':'rgba(170,105,45,.8)';ctx.beginPath();ctx.ellipse(x,y,kind==='snow'?1.5*p.z+.75:3*p.z+1.5,kind==='snow'?1.5*p.z+.75:2.1,t*.002+p.z,0,Math.PI*2);ctx.fill();}}}
+ df203WeatherFrame=requestAnimationFrame(frame);}
+ df203WeatherFrame=requestAnimationFrame(frame);
+}
+function df203Season(card,month){const m=Number(card?.month)||Number(month)||6;const winter=m===12||m<=2;const snow=m===1||m===2;return {m,winter,snow,autumn:m>=10&&m<=11,spring:m>=3&&m<=5,blossom:m===4,plum:m===3,fresh:m===5,newYear:m===1,christmas:m===12,summer:m>=6&&m<=8};}
 function applyWeather(){
  const fx=$('weatherFx');
  if(fx)fx.className=`weather-fx ${currentWeather==='雨'?'rain':currentWeather==='曇り'?'cloudy':'sunny'}`;
+ if(fx){const season=df203Season(currentRace,calendarMonth);df203WeatherParticles(fx,currentWeather==='雨'?(season.snow?'snow':season.m===12?'lightSnow':'rain'):season.blossom?'petal':season.m===11?'novLeaf':null);}
  if(!scene||!renderer)return;
  const wet=currentWeather==='雨'||currentGoing==='重'||currentGoing==='不良';
  const cloudy=currentWeather==='曇り'||currentWeather==='雨';
@@ -3305,7 +3335,9 @@ function applyWeather(){
   :currentWeather==='曇り'
   ?{bg:'#b0c2cf',fog:'#c7d3d9',sun:'#eef3f6',sunI:2.15,hemi:1.55,exp:1.30,ground:'#6d894f'}
   :{bg:'#80cafa',fog:'#c5e8ef',sun:'#fff0cf',sunI:3.55,hemi:2.05,exp:1.55,ground:'#5fa969'};
- scene.background=null; // Behind the transparent 3D sky: cinematic castle, sakura and grandstands.
+ const nightSeason=df203Season(currentRace,calendarMonth);
+ const night=nightSeason.christmas||nightSeason.m===10; // V380: October night racing, preserve December.
+ scene.background=night?df239NightSky():null; // Behind the transparent 3D sky: cinematic castle, sakura and grandstands.
  if(scene.fog){
   scene.fog.color.set(palette.fog);
   // Ver.74: 新潟の背景に白い木・建物が並ぶのは、遠景に近すぎる霧のため。
@@ -3315,14 +3347,18 @@ function applyWeather(){
    scene.fog.far=wet?790:1050;
   }else{scene.fog.near=wet?85:115;scene.fog.far=wet?245:(cloudy?275:305);}
  }
- renderer.toneMappingExposure=currentRace?.venue==='新潟'?palette.exp*.88:palette.exp;
+ const severity=currentWeather==='雨'?(currentGoing==='不良'?.78:currentGoing==='重'?.88:1):1;const seasonLight=df203Season(currentRace,calendarMonth);renderer.toneMappingExposure=(currentRace?.venue==='新潟'?palette.exp*.88:palette.exp)*severity*(seasonLight.winter?.94:seasonLight.summer&&!cloudy?1.04:1);
  if(mats.sun){mats.sun.color.set(palette.sun);mats.sun.intensity=palette.sunI;}
  if(mats.hemi){mats.hemi.intensity=palette.hemi;mats.hemi.color.set(cloudy?'#e4ecf2':'#d9ecff');mats.hemi.groundColor.set(palette.ground);}
- const night=Number(currentRace?.month)===10;
- const viewport=$('viewport');
- if(viewport)viewport.style.setProperty('background-image',night?'radial-gradient(circle at 78% 16%, #fff6d5 0 1.4%, transparent 1.6%), radial-gradient(circle at 18% 12%, #fff 0 .15%, transparent .25%), radial-gradient(circle at 43% 22%, #fff 0 .12%, transparent .22%), radial-gradient(circle at 62% 8%, #fff 0 .15%, transparent .25%), linear-gradient(#07132e,#243b60)':'var(--df-v46-race-sky)','important');
- if(night){renderer.toneMappingExposure=cloudy?1.16:1.22;if(mats.sun)mats.sun.intensity=2.85;if(mats.hemi)mats.hemi.intensity=1.35;}
+ if(night){scene.fog.color.set('#17253f');scene.fog.near=180;scene.fog.far=850;renderer.toneMappingExposure=1.12;mats.sun.color.set('#e9efff');mats.sun.intensity=2.55;mats.hemi.color.set('#b6caff');mats.hemi.groundColor.set('#657b65');mats.hemi.intensity=1.18;}
+ if(nightSeason.m===10){renderer.toneMappingExposure=cloudy?1.16:1.22;if(mats.sun)mats.sun.intensity=2.85;if(mats.hemi)mats.hemi.intensity=1.35;}
  updateRaceOverlay();
+}
+let df239SkyTexture=null;
+function df239NightSky(){
+ if(df239SkyTexture)return df239SkyTexture;
+ const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#020513');g.addColorStop(.5,'#09152e');g.addColorStop(1,'#0a1424');x.fillStyle=g;x.fillRect(0,0,2048,1024);
+ let seed=239;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);for(let i=0;i<520;i++){const px=r()*2048,py=40+r()*450,sz=1.8+r()*2.5;x.fillStyle=`rgba(255,211,105,${.45+r()*.55})`;x.beginPath();for(let j=0;j<10;j++){const ang=-Math.PI/2+j*Math.PI/5,rad=j%2?sz*.43:sz;const xx=px+Math.cos(ang)*rad,yy=py+Math.sin(ang)*rad;if(j===0)x.moveTo(xx,yy);else x.lineTo(xx,yy);}x.closePath();x.fill();}x.fillStyle='#fff3cd';x.beginPath();x.arc(1320,290,25,0,Math.PI*2);x.fill();const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;df239SkyTexture=t;return t;
 }
 
 const DISTANCE_PENALTY_PER_200M=.05;
@@ -6455,7 +6491,6 @@ function makeGateNumber(n,color,ink){
  const tx=new THREE.CanvasTexture(canvas);tx.colorSpace=THREE.SRGBColorSpace;
  return new THREE.Mesh(new THREE.PlaneGeometry(.75,.75),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));
 }
-function df203Season(card,month){const m=Number(card?.month)||Number(month)||6;const winter=m===12||m<=2;const snow=m===1||m===2;return {m,winter,snow,autumn:m>=10&&m<=11,spring:m>=3&&m<=5,blossom:m===4,plum:m===3,fresh:m===5,newYear:m===1,christmas:m===12,summer:m>=6&&m<=8};}
 function buildStartGate(parent){
  startGateGroup=new THREE.Group();parent.add(startGateGroup);startGateDoors=[];
  const base=trackAt(0),forward=headingAt(0);
@@ -6635,7 +6670,7 @@ function updateGateAnimation(dt){
 const mobileRenderBudget=()=>window.innerWidth<=720;
 const renderPixelRatio=()=>mobileRenderBudget()?Math.min(window.devicePixelRatio||1,.92):Math.min(window.devicePixelRatio||1,STARTERS>=15?1.05:STARTERS>=12?1.2:1.35);
 function setup(){if(scene&&renderer&&camera)return;const vp=$('viewport');renderer=new THREE.WebGLRenderer({antialias:!mobileRenderBudget(),alpha:true,powerPreference:'high-performance'});renderer.setSize(vp.clientWidth,vp.clientHeight);renderer.setPixelRatio(renderPixelRatio());renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.5;renderer.shadowMap.enabled=!mobileRenderBudget();renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.domElement.setAttribute('aria-label','3D競走馬が競馬場を駆け抜けるレース画面');vp.insertBefore(renderer.domElement,vp.firstChild);
-scene=new THREE.Scene();scene.background=new THREE.Color('#b4d4e8');scene.fog=new THREE.Fog('#bfdbe0',480,1650);
+scene=new THREE.Scene();scene.background=new THREE.Color('#b4d4e8');scene.fog=new THREE.Fog('#c4d9e4',390,1500);
 camera=new THREE.PerspectiveCamera(54,vp.clientWidth/vp.clientHeight,.12,2800);
 camera.zoom=1.15;camera.updateProjectionMatrix(); // V14: broadcast framing only.
 const hemi=new THREE.HemisphereLight('#d9ecff','#60844e',2.0);scene.add(hemi);mats.hemi=hemi;const sun=new THREE.DirectionalLight('#ffe5bc',3.4);sun.position.set(-48,90,90);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.camera.near=1;sun.shadow.camera.far=210;sun.shadow.bias=-.0003;scene.add(sun);scene.add(sun.target);mats.sun=sun;
