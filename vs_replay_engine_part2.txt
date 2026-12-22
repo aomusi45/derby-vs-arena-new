@@ -4140,116 +4140,156 @@ function showGateNameLabels(w,h){
   label.removeAttribute('data-edge');
  }
 }
+// V537: presentation only. Keep the last safe horse-relative offset.
+// Prefer user-registered horses, then the fixed pre-race popularity order.
+const df537LabelMetrics=new WeakMap();
+const df537LabelPositions=new WeakMap();
+// Same local movement range as V536; precompute the candidate order once.
+const df537Offsets=[];
+for(const dy of [0,-17,-34,-51,-68,-85]){
+ for(const dx of [0,-20,20,-40,40,-65,65])df537Offsets.push({dx,dy});
+}
+df537Offsets.sort((a,b)=>(Math.abs(a.dx)*.22+Math.abs(a.dy)*.48)-(Math.abs(b.dx)*.22+Math.abs(b.dy)*.48));
+let df537MeasureContext=null;
+function df537NameMetrics(runner,w){
+ const label=runner.label,fullName=raceDisplayHorseName(runner.name);
+ const prefix=runner.owner?24:18;
+ const mecha=runner.df153Mecha?1:0;
+ const cached=df537LabelMetrics.get(label);
+ if(cached&&cached.w===w&&cached.fullName===fullName&&cached.prefix===prefix&&cached.mecha===mecha)return cached;
+ const nameChars=Array.from(fullName).length;
+ const availableWidth=Math.min(w-12,Math.max(96,Math.min(192,w*.49)));
+ const font=Math.max(6.0,Math.min(8.4,(availableWidth-prefix-5)/Math.max(1,nameChars))).toFixed(2);
+ if(!df537MeasureContext)df537MeasureContext=document.createElement('canvas').getContext('2d');
+ const ctx=df537MeasureContext;
+ let actualTextWidth=nameChars*Number(font),extra=0;
+ if(ctx){
+  ctx.font=`900 ${font}px system-ui, sans-serif`;
+  actualTextWidth=ctx.measureText(fullName).width;
+  if(mecha){ctx.font='900 10px system-ui, sans-serif';extra=ctx.measureText('⚙ MECHA').width+8;}
+ }else if(mecha)extra=55;
+ const width=Math.min(w-8,Math.max(30,Math.ceil(prefix+actualTextWidth-Math.max(0,nameChars-1)*.6+5+extra)));
+ const result={w,fullName,prefix,mecha,font,width};
+ df537LabelMetrics.set(label,result);
+ return result;
+}
+function df537LabelPriority(field,odds){
+ const popularity=new Map((odds||[]).map((entry,index)=>[Number(entry.no),index]));
+ return field.map(runner=>({runner,owned:runner.owner===true&&runner.isCom!==true,pop:popularity.get(Number(runner.no))??Infinity}))
+  .sort((a,b)=>Number(b.owned)-Number(a.owned)||(a.pop===b.pop?Number(a.runner.no)-Number(b.runner.no):a.pop-b.pop));
+}
+function df537LabelsOverlap(a,b){
+ // Keep the original 2px border margin on each rectangle.
+ return a.x+a.w+4>b.x&&b.x+b.w+4>a.x&&a.y+a.h+4>b.y&&b.y+b.h+4>a.y;
+}
+// The common path checks just the previously accepted offset. Search again
+// only when it actually intersects a previously accepted, higher-priority tag.
+function df537PlaceName(label,anchor,placements,bounds){
+ let state=df537LabelPositions.get(label);
+ if(!state||state.viewportW!==bounds.viewportW||state.viewportH!==bounds.viewportH){
+  state={dx:0,dy:0,viewportW:bounds.viewportW,viewportH:bounds.viewportH,failedKey:null};
+  df537LabelPositions.set(label,state);
+ }
+ const make=(dx,dy)=>({x:clamp(anchor.x+dx,bounds.left,bounds.right),
+  y:clamp(anchor.y+dy,bounds.top,bounds.bottom),w:anchor.w,h:anchor.h});
+ const free=rect=>!placements.some(q=>df537LabelsOverlap(rect,q));
+ const prior=make(state.dx,state.dy);
+ if(free(prior)){state.failedKey=null;return prior;}
+ // If a failed attempt would see the same relative geometry and clipping,
+ // retain the hidden state instead of repeating the 42-position search.
+ const key=[anchor.w,anchor.h,
+  Math.max(-65,bounds.left-anchor.x),Math.min(65,bounds.right-anchor.x),
+  Math.max(-85,bounds.top-anchor.y),Math.min(0,bounds.bottom-anchor.y),
+  ...placements.map(q=>[q.x-anchor.x,q.y-anchor.y,q.w,q.h].join(','))
+ ].join('|');
+ if(state.failedKey===key)return null;
+ const tried=new Set([prior.x+','+prior.y]);
+ for(const {dx,dy} of df537Offsets){
+  const rect=make(dx,dy),id=rect.x+','+rect.y;
+  if(tried.has(id))continue;
+  tried.add(id);
+  if(free(rect)){state.dx=dx;state.dy=dy;state.failedKey=null;return rect;}
+ }
+ state.failedKey=key;
+ return null;
+}
+function df537SetLabelStyle(node,key,value){if(node.style[key]!==value)node.style[key]=value;}
 function showLabels(){
  if(!camera||!runners.length)return;
- // Gate labels above each horse; after the gun, compact three-character badges.
  const beforeStart=race==='idle';
- // Names go away BEFORE the gate opens; no 3-D labels during the super-slow
- // break. They return after the first 65m of uninterrupted gate footage.
+ // Keep the original gate sequence and vertical starting labels intact.
  const gateBreaking=(race==='running'||race==='paused')&&ranks()[0].dist<65;
  if(dfV57GateIntro.active||gateBreaking){
-  for(const horse of runners)horse.label.style.display='none';
+  for(const horse of runners)df537SetLabelStyle(horse.label,'display','none');
   return;
  }
  const vp=$('viewport'),w=vp.clientWidth,h=vp.clientHeight;
  if(w<=0||h<=0)return;
- if(beforeStart){showGateNameLabels(w,h);return;}
+ if(beforeStart){for(const horse of runners)df537LabelPositions.delete(horse.label);showGateNameLabels(w,h);return;}
  const small=w<550;
  const upper=small?88:110,bottom=Math.max(upper+20,h-78);
  const labelHeight=small?13:14;
-  const placements=[];
-  const measureContext=document.createElement('canvas').getContext('2d');
-  // Actual pre-race win-popularity ranking; not the gate or frame number.
- const topFiveByPopularity=new Set((currentPreRaceOdds?.horse||[]).slice(0,5).map(entry=>Number(entry.no)));
+ const placements=[];
  const shotForLabels=selectShot();
  camera.updateMatrixWorld();
- for(const runner of ranks()){
+ for(const {runner} of df537LabelPriority(runners,currentPreRaceOdds?.horse)){
   const label=runner.label;
-  if(label.className!=='namebadge race-compact')label.className='namebadge race-compact';
-  const fullName=raceDisplayHorseName(runner.name);
-  const nameChars=Array.from(fullName).length;
-  // Keep the complete name for every visible runner, not just favourites.
-   const labelPrefix=runner.owner?24:18;
-   // Fit complete names without inserting spaces or clipping the last characters.
-   const availableWidth=Math.min(w-12,Math.max(96,Math.min(192,w*.49)));
-   const nameFont=Math.max(6.0,Math.min(8.4,(availableWidth-labelPrefix-5)/Math.max(1,nameChars)));
-  if(runner.nameText.childElementCount||runner.nameText.textContent!==fullName)runner.nameText.textContent=fullName; // Ver.132: remove gate glyph wrappers
-  runner.nameText.dataset.gateName=''; // reconstruct full vertical label at the next gate
-  // Outside the five most popular runners only the actual horse number stays.
-  runner.nameText.style.display='block';
-  runner.nameText.style.fontSize=nameFont.toFixed(2)+'px';
-  runner.nameText.style.lineHeight='12px';
-  runner.nameText.style.letterSpacing='-0.6px';
-  runner.nameText.style.writingMode='horizontal-tb';
-  runner.nameText.style.textOrientation='mixed';
-  runner.nameText.style.width='auto';
-  const raceNumber=label.querySelector('.horse-label-number');
-  if(raceNumber){ // reset gate-only inline sizing, then let the large-P CSS apply
-   raceNumber.style.width='';raceNumber.style.height='';raceNumber.style.fontSize='';
-  }
-  label.style.height=labelHeight+'px';
+  const hide=()=>df537SetLabelStyle(label,'display','none');
+  // A horse hidden by the photo-finish camera cannot block a visible label.
+  if(!runner.spriteArt?.hasRendered||runner.root.visible===false||label.style.visibility==='hidden'){hide();continue;}
   runner.root.updateWorldMatrix(true,false);
-  // 3D visibility is tested on the HORSE, not on a badge anchor.
-  // Thus neither a runner behind the camera nor an off-screen runner
-  // receives an edge-clamped name tag.
   const worldMatrix=runner.root.matrixWorld;
-  // A badge is permitted only when the horse's TORSO is on the screen,
-  // not when a stray hoof or a tiny distant speck happens to be projected.
   const torsoNdc=new THREE.Vector3(0,1.45,0).applyMatrix4(worldMatrix).project(camera);
   const visibleTorso=Number.isFinite(torsoNdc.x)&&Number.isFinite(torsoNdc.y)&&Number.isFinite(torsoNdc.z)&&
    torsoNdc.z>=-1&&torsoNdc.z<=1&&Math.abs(torsoNdc.x)<.95&&Math.abs(torsoNdc.y)<.91;
+  const centeredEnough=Math.abs(torsoNdc.x)<.92&&Math.abs(torsoNdc.y)<.89;
+  if(!visibleTorso||!centeredEnough){hide();continue;}
   const muzzle=new THREE.Vector3(0,1.8,2.0).applyMatrix4(worldMatrix).project(camera);
   const rump=new THREE.Vector3(0,1.45,-1.35).applyMatrix4(worldMatrix).project(camera);
   const foot=new THREE.Vector3(.30,.22,.5).applyMatrix4(worldMatrix).project(camera);
   const head=new THREE.Vector3(0,2.55,.65).applyMatrix4(worldMatrix).project(camera);
   const horsePixels=Math.max(Math.hypot((muzzle.x-rump.x)*w*.5,(muzzle.y-rump.y)*h*.5),
     Math.hypot((foot.x-head.x)*w*.5,(foot.y-head.y)*h*.5));
-  // If the body is smaller than 14 pixels it cannot really be distinguished
-  // on a phone, so do not leave a name floating in empty grass.
-  // The badge must never appear on its own while mobile Chrome is still
-  // decoding the embedded runner atlas. The image plane is the real horse.
-  if(!runner.spriteArt?.hasRendered){label.style.display='none';continue;}
-  const minHorsePixels=shotForLabels==='aerial'?13:14;
-  const centeredEnough=Math.abs(torsoNdc.x)<.92&&Math.abs(torsoNdc.y)<.89;
-  if(!visibleTorso||!centeredEnough||!Number.isFinite(horsePixels)||horsePixels<minHorsePixels){label.style.display='none';continue;}
+  if(!Number.isFinite(horsePixels)||horsePixels<(shotForLabels==='aerial'?13:14)){hide();continue;}
   const projected=new THREE.Vector3(0,2.45,0).applyMatrix4(worldMatrix).project(camera);
-  const x=(projected.x+1)*w*.5;
-  const y=(1-projected.y)*h*.5;
-   measureContext.font=`900 ${nameFont.toFixed(2)}px system-ui, sans-serif`;
-   const actualTextWidth=measureContext.measureText(fullName).width;
-   const width=Math.min(w-8,Math.max(30,Math.ceil(labelPrefix+actualTextWidth-Math.max(0,nameChars-1)*.6+5)));
-  const startX=clamp(x-width*.5,4,Math.max(4,w-width-4));
-   const startY=clamp(y-40,upper,bottom-labelHeight); // Ver.132: 13px above Ver.131
-  // Stay close to the horse; do not 'solve' overlaps by putting a label
-  // somewhere else on the track where there is no visible runner.
-  let best=null,bestScore=Infinity;
-  const options=[];
-   for(const dy of [0,-17,-34,-51,-68,-85]){ // favor above the rider and prior labels
-    for(const dx of [0,-20,20,-40,40,-65,65]){
-    options.push([clamp(startX+dx,4,Math.max(4,w-width-4)),clamp(startY+dy,upper,bottom-labelHeight)]);
+  const x=(projected.x+1)*w*.5,y=(1-projected.y)*h*.5;
+  if(!Number.isFinite(x)||!Number.isFinite(y)){hide();continue;}
+  const metrics=df537NameMetrics(runner,w),width=metrics.width;
+  const bounds={left:4,right:Math.max(4,w-width-4),top:upper,bottom:bottom-labelHeight,viewportW:w,viewportH:h};
+  const anchor={x:clamp(Math.round(x-width*.5),bounds.left,bounds.right),
+   y:clamp(Math.round(y-40),bounds.top,bounds.bottom),w:width,h:labelHeight};
+  // Stable offsets and priority order allow all non-conflicting names.
+  // If no nearby candidate is free, hide only until a later update can fit it.
+  const rect=df537PlaceName(label,anchor,placements,bounds);
+  if(!rect){hide();continue;}
+  placements.push(rect);
+  if(label.className!=='namebadge race-compact'){
+   label.className='namebadge race-compact';
+   const raceNumber=label.querySelector('.horse-label-number');
+   if(raceNumber){
+    df537SetLabelStyle(raceNumber,'width','');
+    df537SetLabelStyle(raceNumber,'height','');
+    df537SetLabelStyle(raceNumber,'fontSize','');
    }
   }
-  for(const [cx,cy] of options){
-   const rect={x:cx,y:cy,w:width,h:labelHeight};
-   let overlap=0;
-   for(const q of placements){
-    const ix=Math.max(0,Math.min(rect.x+rect.w+2,q.x+q.w+2)-Math.max(rect.x-2,q.x-2));
-    const iy=Math.max(0,Math.min(rect.y+rect.h+2,q.y+q.h+2)-Math.max(rect.y-2,q.y-2));
-    overlap+=ix*iy;
-   }
-    const score=overlap*280+Math.abs(cx-startX)*.22+Math.abs(cy-startY)*.48;
-   if(score<bestScore){bestScore=score;best=rect}
-   if(score===0)break;
-  }
-  if(!best)best={x:startX,y:startY,w:width,h:labelHeight};
-  placements.push(best);
-  label.style.left=best.x+'px';label.style.top=best.y+'px';
-  label.style.width=best.w+'px';label.style.display='flex';
-  label.style.opacity='1';
-  label.removeAttribute('data-edge');
+  if(runner.nameText.childElementCount||runner.nameText.textContent!==metrics.fullName)runner.nameText.textContent=metrics.fullName;
+  if(runner.nameText.dataset.gateName)runner.nameText.dataset.gateName='';
+  df537SetLabelStyle(runner.nameText,'display','block');
+  df537SetLabelStyle(runner.nameText,'fontSize',metrics.font+'px');
+  df537SetLabelStyle(runner.nameText,'lineHeight','12px');
+  df537SetLabelStyle(runner.nameText,'letterSpacing','-0.6px');
+  df537SetLabelStyle(runner.nameText,'writingMode','horizontal-tb');
+  df537SetLabelStyle(runner.nameText,'textOrientation','mixed');
+  df537SetLabelStyle(runner.nameText,'width','auto');
+  df537SetLabelStyle(label,'height',labelHeight+'px');
+  df537SetLabelStyle(label,'left',rect.x+'px');
+  df537SetLabelStyle(label,'top',rect.y+'px');
+  df537SetLabelStyle(label,'width',rect.w+'px');
+  df537SetLabelStyle(label,'display','flex');
+  df537SetLabelStyle(label,'opacity','1');
+  if(label.hasAttribute('data-edge'))label.removeAttribute('data-edge');
  }
 }
-
 // ===== Ver.90 source section: 23_race_commentary.js | 文字実況の更新 =====
 // Ver.74: text-only TV-style race call. Game time is used for cadence, so the
 // user can still adjust 1x/2x/4x replay speed. No speech engine is used.
