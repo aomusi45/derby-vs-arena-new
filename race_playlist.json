@@ -6,222 +6,6 @@
       "horseTokens": [],
       "horseKeys": [],
       "registrationSnapshotMs": 0,
-      "slot": 1498375,
-      "intervalMinutes": 20,
-      "file": "races/1498375.json.gz",
-      "raceId": "dfvs-my0gpouq-i19r1g7u",
-      "name": "スプリンターズステークス",
-      "venue": "中山",
-      "distance": 1200,
-      "month": 9,
-      "durationMs": 69700,
-      "firstPrizeYen": 170000000,
-      "results": [
-        {
-          "place": 1,
-          "no": 11,
-          "name": "マイネルラブリー",
-          "timeSeconds": 68.07358840303357,
-          "margin": "―",
-          "prizeYen": 170000000,
-          "rankingId": "c_fff4830a99971b5a3e3cc5f8c6b15fe2",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 2,
-          "no": 2,
-          "name": "ヒシアケボーノ",
-          "timeSeconds": 68.57052857359702,
-          "margin": "4馬身",
-          "prizeYen": 68000000,
-          "rankingId": "c_6731bbc9a56d61936cc3f3f8b8564c36",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 3,
-          "no": 3,
-          "name": "ヒシアケボーノ・予備1",
-          "timeSeconds": 73.0920510532786,
-          "margin": "大差",
-          "prizeYen": 42500000,
-          "rankingId": "c_33d6c4398c0c9a3aa4c9ac12d1b35af8",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 4,
-          "no": 9,
-          "name": "アーモンドアイス",
-          "timeSeconds": 73.31847062518429,
-          "margin": "1 3/4馬身",
-          "prizeYen": 25500000,
-          "rankingId": "c_cf37478c88f0bf6db11cc419da3de0e0",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 5,
-          "no": 16,
-          "name": "アーモンドアイス・予備1",
-          "timeSeconds": 74.22554349157073,
-          "margin": "6 1/2馬身",
-          "prizeYen": 17000000,
-          "rankingId": "c_1ecc9f1949591254293e16f27e6711fd",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 6,
-          "no": 1,
-          "name": "ロードカナリア",
-          "timeSeconds": 74.39976519292631,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_3b307422468635fa9896e8d20e3fa7cb",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 7,
-          "no": 18,
-          "name": "マイネルラブリー・予備1",
-          "timeSeconds": 75.59586932446496,
-          "margin": "8 3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_dd57e6703b2ce5ffa730084a013ae2bc",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 8,
-          "no": 10,
-          "name": "ロードカナリア・予備1",
-          "timeSeconds": 75.81221428705092,
-          "margin": "1 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_dae66067993acf5b002ec45bb2e5992f",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 9,
-          "no": 4,
-          "name": "グランアレグリラ",
-          "timeSeconds": 76.00650544694136,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_df19a98cdeb225db2a2b60c9b47a4f9b",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 10,
-          "no": 7,
-          "name": "シンボリルドルフィ",
-          "timeSeconds": 76.16440498740648,
-          "margin": "1馬身",
-          "prizeYen": 0,
-          "rankingId": "c_1309b2ba92fffc3d6134b62ad5bac217",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 11,
-          "no": 14,
-          "name": "グランアレグリラ・予備1",
-          "timeSeconds": 78.70679429830726,
-          "margin": "大差",
-          "prizeYen": 0,
-          "rankingId": "c_79b6c99e8a27e18ca74fbd3db02a1706",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 12,
-          "no": 17,
-          "name": "グラスパンダー",
-          "timeSeconds": 78.93152023878714,
-          "margin": "1 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_312c180ea1634648876cf5b22218987b",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 13,
-          "no": 12,
-          "name": "アーモンドアイス・予備2",
-          "timeSeconds": 79.13845893877003,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_c12238674da69e9a2aaa594e52ad95eb",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 14,
-          "no": 5,
-          "name": "ソングライオン",
-          "timeSeconds": 79.94588438622712,
-          "margin": "5 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_aeeba4aa2cbe7851d8f8da123b712d03",
-          "sex": "牝",
-          "age": 3
-        },
-        {
-          "place": 15,
-          "no": 13,
-          "name": "グラスパンダー・予備1",
-          "timeSeconds": 82.19758293126583,
-          "margin": "大差",
-          "prizeYen": 0,
-          "rankingId": "c_321da41de8222d9f3e852da21876b234",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 16,
-          "no": 6,
-          "name": "シンボリルドルフィ・予備1",
-          "timeSeconds": 82.41510777015668,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_b91f38af609e6c14adad0b62329b5cd5",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 17,
-          "no": 8,
-          "name": "グラスパンダー・予備2",
-          "timeSeconds": 83.00083664410312,
-          "margin": "3 3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_a0890461bb69e3a73fc74b0f67ca5bf5",
-          "sex": "牡",
-          "age": 3
-        },
-        {
-          "place": 18,
-          "no": 15,
-          "name": "ソングライオン・予備1",
-          "timeSeconds": 83.63085728594876,
-          "margin": "3 3/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_69685d606768c7d55456c98efea96970",
-          "sex": "牝",
-          "age": 3
-        }
-      ]
-    },
-    {
-      "registrations": [],
-      "horseTokens": [],
-      "horseKeys": [],
-      "registrationSnapshotMs": 0,
       "slot": 1498376,
       "intervalMinutes": 20,
       "file": "races/1498376.json.gz",
@@ -1904,12 +1688,18 @@
       "intervalMinutes": 20,
       "name": "宝塚記念",
       "horseKeys": []
+    },
+    {
+      "slot": 1498375,
+      "intervalMinutes": 20,
+      "name": "スプリンターズステークス",
+      "horseKeys": []
     }
   ],
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1798057459501,
+    "asOfMs": 1798057491608,
     "nextSlot": 1498382,
     "nextCandidateCount": 0,
     "nextFinal": false
