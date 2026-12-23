@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1498252,
-      "intervalMinutes": 20,
-      "name": "天皇賞（秋）",
-      "horseKeys": []
-    },
-    {
       "slot": 1498253,
       "intervalMinutes": 20,
       "name": "エリザベス女王杯",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1797988764265,
-    "nextSlot": 1498324,
+    "asOfMs": 1797989056217,
+    "nextSlot": 1498325,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
