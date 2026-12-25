@@ -6,222 +6,6 @@
       "horseTokens": [],
       "horseKeys": [],
       "registrationSnapshotMs": 0,
-      "slot": 1498458,
-      "intervalMinutes": 20,
-      "file": "races/1498458.json.gz",
-      "raceId": "dfvs-my23n1v7-atqdzzat",
-      "name": "天皇賞（春）",
-      "venue": "京都",
-      "distance": 3200,
-      "month": 5,
-      "durationMs": 191350,
-      "firstPrizeYen": 300000000,
-      "results": [
-        {
-          "place": 1,
-          "no": 17,
-          "name": "シンボリルドルフィ",
-          "timeSeconds": 204.8799164969887,
-          "margin": "―",
-          "prizeYen": 300000000,
-          "rankingId": "c_1309b2ba92fffc3d6134b62ad5bac217",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 2,
-          "no": 5,
-          "name": "テイエムオペラオン・予備100",
-          "timeSeconds": 206.09401824610362,
-          "margin": "8 1/4馬身",
-          "prizeYen": 120000000,
-          "rankingId": "c_1106a139af7fdb98bd1dc7a43db81fc4",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 3,
-          "no": 13,
-          "name": "ナリタブライワン",
-          "timeSeconds": 212.72112713678783,
-          "margin": "大差",
-          "prizeYen": 75000000,
-          "rankingId": "c_8a82e28274196b79b3f43eae838794e3",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 4,
-          "no": 4,
-          "name": "コントレイン・予備98",
-          "timeSeconds": 215.24605103514472,
-          "margin": "大差",
-          "prizeYen": 45000000,
-          "rankingId": "c_f16f0b644fcdf5ec27a260dc6a285b86",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 5,
-          "no": 6,
-          "name": "クロワデュノワール",
-          "timeSeconds": 216.3736473084315,
-          "margin": "7馬身",
-          "prizeYen": 30000000,
-          "rankingId": "c_e436c1ee354319197ae5aacca0a5bdba",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 6,
-          "no": 10,
-          "name": "オルフェーブル",
-          "timeSeconds": 218.04978819117392,
-          "margin": "大差",
-          "prizeYen": 0,
-          "rankingId": "c_d0730f503e973aeb41a69827821474b7",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 7,
-          "no": 16,
-          "name": "キタサンブラッキー・予備91",
-          "timeSeconds": 219.28285493498853,
-          "margin": "7 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_6a133c89fc8dc159940bfa84c2fab545",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 8,
-          "no": 8,
-          "name": "コントレイン・予備99",
-          "timeSeconds": 221.64528463323134,
-          "margin": "大差",
-          "prizeYen": 0,
-          "rankingId": "c_3dd1fdccde88293bf24420751f68d720",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 9,
-          "no": 15,
-          "name": "スペシャルウインク",
-          "timeSeconds": 223.0593757467953,
-          "margin": "8 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_81c684bd5a6a146a68a5f778e07c4614",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 10,
-          "no": 12,
-          "name": "クロワデュノワール・予備97",
-          "timeSeconds": 224.14572185326966,
-          "margin": "6 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_2eaa7f59c8b12d40e42345f9a7d539e1",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 11,
-          "no": 3,
-          "name": "スペシャルウインク・予備91",
-          "timeSeconds": 226.8724004753054,
-          "margin": "大差",
-          "prizeYen": 0,
-          "rankingId": "c_2af07709d4b33dcc2572d7005c11f72d",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 12,
-          "no": 1,
-          "name": "オルフェーブル・予備98",
-          "timeSeconds": 227.60895199791827,
-          "margin": "4 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_82683bf800c489cb9b81e4b0071a82d8",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 13,
-          "no": 9,
-          "name": "シンボリルドルフィ・予備84",
-          "timeSeconds": 227.8362341463262,
-          "margin": "1 1/4馬身",
-          "prizeYen": 0,
-          "rankingId": "c_24cde874efbc27e54b2466bc613aadf1",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 14,
-          "no": 2,
-          "name": "ナリタブライワン・予備90",
-          "timeSeconds": 228.08433228894702,
-          "margin": "1 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_76c13ea5ab8f8e7bc18bf1c3337f5875",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 15,
-          "no": 14,
-          "name": "オルフェーブル・予備97",
-          "timeSeconds": 229.1316699993938,
-          "margin": "6馬身",
-          "prizeYen": 0,
-          "rankingId": "c_2b8419e641524ff11a1434f4347a5f64",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 16,
-          "no": 7,
-          "name": "コントレイン",
-          "timeSeconds": 229.19030213585552,
-          "margin": "クビ",
-          "prizeYen": 0,
-          "rankingId": "c_ab21704a4b0edff08e7b14bd4a255943",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 17,
-          "no": 18,
-          "name": "ディープインパルス・予備98",
-          "timeSeconds": 229.35989449553162,
-          "margin": "1馬身",
-          "prizeYen": 0,
-          "rankingId": "c_111995e7c3bb608759eef1a08b095b45",
-          "sex": "牡",
-          "age": 4
-        },
-        {
-          "place": 18,
-          "no": 11,
-          "name": "ディープインパルス・予備97",
-          "timeSeconds": 229.59358606969928,
-          "margin": "1 1/2馬身",
-          "prizeYen": 0,
-          "rankingId": "c_b76e9715d113a097d3930a4f6e975319",
-          "sex": "牡",
-          "age": 4
-        }
-      ]
-    },
-    {
-      "registrations": [],
-      "horseTokens": [],
-      "horseKeys": [],
-      "registrationSnapshotMs": 0,
       "slot": 1498459,
       "intervalMinutes": 20,
       "file": "races/1498459.json.gz",
@@ -1904,12 +1688,18 @@
       "intervalMinutes": 20,
       "name": "皐月賞",
       "horseKeys": []
+    },
+    {
+      "slot": 1498458,
+      "intervalMinutes": 20,
+      "name": "天皇賞（春）",
+      "horseKeys": []
     }
   ],
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1798157359095,
+    "asOfMs": 1798157362626,
     "nextSlot": 1498465,
     "nextCandidateCount": 0,
     "nextFinal": false
