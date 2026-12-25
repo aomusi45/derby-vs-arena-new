@@ -1296,6 +1296,222 @@
           "age": 3
         }
       ]
+    },
+    {
+      "registrations": [],
+      "horseTokens": [],
+      "horseKeys": [],
+      "registrationSnapshotMs": 0,
+      "slot": 1498527,
+      "intervalMinutes": 20,
+      "file": "races/1498527.json.gz",
+      "raceId": "dfvs-my3gy3z3-mul9ewij",
+      "name": "大阪杯",
+      "venue": "阪神",
+      "distance": 2000,
+      "month": 4,
+      "durationMs": 111150,
+      "firstPrizeYen": 300000000,
+      "results": [
+        {
+          "place": 1,
+          "no": 18,
+          "name": "シンボリルドルフィ",
+          "timeSeconds": 120.55189692563943,
+          "margin": "―",
+          "prizeYen": 300000000,
+          "rankingId": "c_1309b2ba92fffc3d6134b62ad5bac217",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 2,
+          "no": 15,
+          "name": "ディープインパルス",
+          "timeSeconds": 123.69652068659039,
+          "margin": "大差",
+          "prizeYen": 120000000,
+          "rankingId": "c_f8c507c1fe48bf78cc8162c5f404dec1",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 3,
+          "no": 6,
+          "name": "テイエムオペラオン",
+          "timeSeconds": 123.73354124767707,
+          "margin": "クビ",
+          "prizeYen": 75000000,
+          "rankingId": "c_27793f4621317a3b90d881f5c5e22dda",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 4,
+          "no": 3,
+          "name": "ダイワスカーレッタ",
+          "timeSeconds": 123.75563923241526,
+          "margin": "アタマ",
+          "prizeYen": 45000000,
+          "rankingId": "c_70c058b2ac7435b23e99748fa377315a",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 5,
+          "no": 1,
+          "name": "ブエナビスター",
+          "timeSeconds": 124.24154877021714,
+          "margin": "3 1/2馬身",
+          "prizeYen": 30000000,
+          "rankingId": "c_f15acb39b4bc46927ad0b40910d671bd",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 6,
+          "no": 4,
+          "name": "イクイノマックス",
+          "timeSeconds": 124.27694486690584,
+          "margin": "クビ",
+          "prizeYen": 0,
+          "rankingId": "c_99a379c30bc9bbe974c3e6960a9421ea",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 7,
+          "no": 10,
+          "name": "エアグルービー",
+          "timeSeconds": 125.56536022665685,
+          "margin": "9 1/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_94d445f556fc2f71106fb3f73abf3893",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 8,
+          "no": 13,
+          "name": "グラスパンダー",
+          "timeSeconds": 127.84193392862731,
+          "margin": "大差",
+          "prizeYen": 0,
+          "rankingId": "c_312c180ea1634648876cf5b22218987b",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 9,
+          "no": 7,
+          "name": "ラヴズオンリーニャ",
+          "timeSeconds": 128.06583002755326,
+          "margin": "1 1/2馬身",
+          "prizeYen": 0,
+          "rankingId": "c_b04605fb6dd3982a182a0053602425d7",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 10,
+          "no": 11,
+          "name": "ダイワメジャック",
+          "timeSeconds": 128.14400732788346,
+          "margin": "1/2馬身",
+          "prizeYen": 0,
+          "rankingId": "c_7f625db8a2c6d6e26bd374099361f561",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 11,
+          "no": 14,
+          "name": "スペシャルウインク",
+          "timeSeconds": 128.321017289375,
+          "margin": "1 1/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_81c684bd5a6a146a68a5f778e07c4614",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 12,
+          "no": 8,
+          "name": "リスグラシュガー",
+          "timeSeconds": 128.33774307240867,
+          "margin": "ハナ",
+          "prizeYen": 0,
+          "rankingId": "c_9acadd0125b6a05fa5d25a19f7104933",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 13,
+          "no": 17,
+          "name": "オルフェーブル",
+          "timeSeconds": 129.06676103282595,
+          "margin": "5馬身",
+          "prizeYen": 0,
+          "rankingId": "c_d0730f503e973aeb41a69827821474b7",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 14,
+          "no": 2,
+          "name": "クロワデュノワール",
+          "timeSeconds": 129.2055368400807,
+          "margin": "1馬身",
+          "prizeYen": 0,
+          "rankingId": "c_e436c1ee354319197ae5aacca0a5bdba",
+          "sex": "牡",
+          "age": 4
+        },
+        {
+          "place": 15,
+          "no": 16,
+          "name": "ジャンタルマンダル",
+          "timeSeconds": 129.80268714010072,
+          "margin": "3 3/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_03730df709a627fb3245c49073364ef7",
+          "sex": "牡",
+          "age": 5
+        },
+        {
+          "place": 16,
+          "no": 12,
+          "name": "グランアレグリラ",
+          "timeSeconds": 131.23088454706442,
+          "margin": "9馬身",
+          "prizeYen": 0,
+          "rankingId": "c_df19a98cdeb225db2a2b60c9b47a4f9b",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 17,
+          "no": 5,
+          "name": "ウオッカナ",
+          "timeSeconds": 132.44604143788047,
+          "margin": "7 3/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_fb4031a97e1be5b332be10b4bd35ea12",
+          "sex": "牝",
+          "age": 4
+        },
+        {
+          "place": 18,
+          "no": 9,
+          "name": "モーリスコ",
+          "timeSeconds": 133.3542359663504,
+          "margin": "5 3/4馬身",
+          "prizeYen": 0,
+          "rankingId": "c_b3f41737f531c18149494152ab1e9058",
+          "sex": "牡",
+          "age": 4
+        }
+      ]
     }
   ],
   "selectionHistory": [
@@ -1699,9 +1915,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1798231549728,
+    "asOfMs": 1798232058961,
     "nextSlot": 1498527,
     "nextCandidateCount": 0,
-    "nextFinal": false
+    "nextFinal": true
   }
 }
