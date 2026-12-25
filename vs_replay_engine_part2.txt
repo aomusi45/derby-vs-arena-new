@@ -1776,7 +1776,7 @@ function df487_df150LateralFree(h,candidate,order){
  // Never cross a neighbouring horse's actual occupied running corridor.
  return order.every(o=>{
   if(o===h||o.finishedAt!==null)return true;
-  if(Math.abs(o.dist-h.dist)>DF150_MIN_LONG_GAP+0.4)return true;
+  if(Math.abs(o.dist-h.dist)>=DF150_MIN_LONG_GAP-.0001)return true;
   const oth=df487_df150RealLane(o);
   return !(oth>=Math.min(here,candidate)-DF150_MIN_SIDE_GAP &&
            oth<=Math.max(here,candidate)+DF150_MIN_SIDE_GAP);
@@ -2032,21 +2032,112 @@ function df487_df76GapCandidates(h,order,max,side,leadGap){
  }
  return ans;
 }
+// V540 / V544: predictive collision-safe passing (same as main VS).
+function df187Avoid(h,dt,order,here,max,scale,vs=false){
+ const a=h.df150;
+ const real=vs?df487_df150RealLane:df150RealLane;
+ const free=vs?df487_df150LateralFree:df150LateralFree;
+ const findFront=vs?df487_df150Front:df150Front;
+ const ability=vs?df487_df76AbilityClosing:df76AbilityClosing;
+ const inside=vs?df487_df150InsideSign():df150InsideSign();
+ const rate=clamp(5*a.response,1.7,6.8);
+ const prior=a.df540AvoidNo&&a.df76PassNo===a.df540AvoidNo?
+   order.find(o=>o!==h&&o.no===a.df540AvoidNo&&o.finishedAt===null):null;
+ const front=findFront(h,order,here,70);
+ const obstacle=front&&front.dist>=h.dist?front:null;
+ const closingFor=o=>Math.max(h.velocity-o.velocity,ability(h,o,h.dist/TOTAL>.76));
+ const imminent=o=>!!o&&o.dist-h.dist>=0&&
+   o.dist-h.dist<=Math.max(22,Math.min(70,9+Math.max(0,closingFor(o))*10))&&
+   (closingFor(o)>.10||o.dist-h.dist<=DF150_MIN_LONG_GAP+1);
+ const priorGap=prior?prior.dist-h.dist:Infinity;
+ const active=prior&&elapsed<=a.df76PassExpiry&&priorGap>=-DF150_MIN_LONG_GAP&&
+   priorGap<=70&&(priorGap<=14||closingFor(prior)>.10);
+ function safe(loc,against){
+  if(!Number.isFinite(loc)||!free(h,loc,order))return false;
+  if(Math.abs(real(against)-loc)<DF150_MIN_SIDE_GAP+.14)return false;
+  const gap=against.dist-h.dist;
+  const nextFront=findFront(h,order,loc,80);
+  if(nextFront&&nextFront.dist-h.dist<Math.max(DF150_MIN_LONG_GAP+1,gap+4))return false;
+  const duration=Math.abs(loc-here)/rate;
+  // At arrival the candidate must still be clear of adjacent traffic.
+  return !order.some(o=>o!==h&&o.finishedAt===null&&
+    Math.abs(real(o)-loc)<DF150_MIN_SIDE_GAP&&
+    Math.abs(o.dist-h.dist+(o.velocity-h.velocity)*duration)<DF150_MIN_LONG_GAP+.5);
+ }
+ let best=null,against=null;
+ // Commit to an open lane until passing the original obstacle; replan only if obstructed.
+ if(active&&safe(a.df76PassLane,prior)){
+  best=a.df76PassLane;against=prior;
+ }
+ if(best===null){
+  if(!imminent(obstacle)){
+   a.df540AvoidNo=0;
+   return false;
+  }
+  against=obstacle;
+  // Bound work when the pack leaves no possible path.
+  if(elapsed<(a.df540NextSearch||0)&&a.df540SearchNo===against.no)return false;
+  a.df540NextSearch=elapsed+.18;a.df540SearchNo=against.no;
+  const gap=against.dist-h.dist,offset=DF150_MIN_SIDE_GAP+.20;
+  const candidates=[a.df76PassLane,here-offset,here+offset,
+    real(against)-offset,real(against)+offset,-max,max,inside*max*.72];
+  for(const o of order){
+   if(o!==h&&o.finishedAt===null&&Math.abs(o.dist-h.dist)<Math.max(12,gap+8)){
+    candidates.push(real(o)-offset,real(o)+offset);
+   }
+  }
+  for(let x=-max;x<=max;x+=offset)candidates.push(x);
+  let scoreBest=-Infinity;const seen=new Set();
+  for(const value of candidates){
+   if(!Number.isFinite(value))continue;
+   const loc=clamp(value,-max,max),key=Math.round(loc*20);
+   if(seen.has(key))continue;seen.add(key);
+   if(Math.abs(loc-here)<DF150_MIN_SIDE_GAP*.8||!safe(loc,against))continue;
+   const nextFront=findFront(h,order,loc,80);
+   const clear=nextFront?nextFront.dist-h.dist:81;
+   const score=Math.min(30,clear-gap)-Math.abs(loc-here)*2+inside*loc*.30;
+   if(score>scoreBest){best=loc;scoreBest=score;}
+  }
+  if(best===null)return false;
+ }
+ a.df540AvoidNo=against.no;
+ a.df76PassNo=against.no;a.df76PassLane=best;a.df76PassExpiry=elapsed+12;
+ a.df84ReturningFromPass=false;a.df84MergeBrake=0;
+ // Cancel an old traffic maneuver when a real open route has been found.
+ a.df18Maneuver=0;a.df18ManeuverUntil=0;
+ h.targetLane=best/scale;
+ const next=here+clamp(best-here,-rate*dt,rate*dt);
+ if(free(h,next,order))h.lane=next/scale;
+ const moved=Math.abs(real(h)-here);
+ if(inside*real(h)<max*.10)a.outerTotal+=moved;
+ const blocking=findFront(h,order,real(h),5.5);
+ if(blocking){
+  a.blockedTime+=dt;a.blockedTotal+=dt;
+  if(a.blockedTime>.75&&!a.blockedNoted){df150Event(h,'blocked');a.blockedNoted=true;}
+ }else{
+  if(a.blockedTime>.75)df150Event(h,'clear');
+  a.blockedTime=0;a.blockedNoted=false;
+ }
+ a.lastReal=real(h);return true;
+}
+
 function df487_df76NormalLanePlan(h,dt,order,p){
  const a=h.df150;if(!a)return;
  const side=df487_df150InsideSign(),max=df487_df150MaxLateral(),scale=df487_df150LaneScale();
  const here=df487_df150RealLane(h),innerTarget=side*max*.72;
  const finalFree=TOTAL-h.dist<=400;
  a.df84MergeBrake=0;
- if(df487_df84InInnerBand(here)&&h.dist<=200)a.df84EnteredInner=true;
+ if(df487_df84InInnerBand(here))a.df84EnteredInner=true;
  // Keep all horses in the stalls until the gate is open.
  if(elapsed<2.2){a.lastReal=here;return;}
- // The starting 200m rule takes priority over GRIT yielding and overtakes.
+ // Preserve the initial inward merge; avoid traffic if the merge is delayed.
  if(!finalFree&&!a.df84EnteredInner){
+  if((h.dist>200||a.df540AvoidNo||df487_df150Front(h,order,here,5.5))&&df187Avoid(h,dt,order,here,max,scale,true))return;
   a.df76PassNo=0;a.df76PassExpiry=0;
   df487_df84ReturnToInner(h,dt,order);
   return;
  }
+ if(df187Avoid(h,dt,order,here,max,scale,true))return;
  // Stale passing permission is revoked immediately once the obstacle has
  // been overtaken, left the track, or can no longer realistically be caught.
  if(a.df76PassNo){
@@ -2189,7 +2280,7 @@ function df487_df84ReturnToInner(h,dt,order){
   a.df84MergeBrake=0; // V445: wait for a safe inward opening without forced braking.
  }
  if(df487_df84InInnerBand(df487_df150RealLane(h))){
-  if(h.dist<=200)a.df84EnteredInner=true;
+  a.df84EnteredInner=true;
   a.df84MergeBrake=0;
   a.df84ReturningFromPass=false;
  }
