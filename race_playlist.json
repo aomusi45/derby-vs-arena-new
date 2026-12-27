@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1498541,
-      "intervalMinutes": 20,
-      "name": "エリザベス女王杯",
-      "horseKeys": []
-    },
-    {
       "slot": 1498542,
       "intervalMinutes": 20,
       "name": "マイルチャンピオンシップ",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1798335569053,
-    "nextSlot": 1498613,
+    "asOfMs": 1798336030346,
+    "nextSlot": 1498614,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
