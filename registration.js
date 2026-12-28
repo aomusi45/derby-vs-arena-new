@@ -482,7 +482,7 @@
         if(t.level!==level||!t.points||keys.some(k=>!Number.isInteger(t.points[k])||t.points[k]<0||t.points[k]>20))throw Error('騎手ポイントが不正です。');
         const points=Object.fromEntries(keys.map(k=>[k,t.points[k]]));
         const unspent=(level-1)*5-Object.values(points).reduce((a,b)=>a+b,0);
-        if(unspent<0||!Array.isArray(t.skills)||t.skills.length>Math.floor((level-1)/3))throw Error('騎手育成データが不正です。');
+        if(unspent<0||!Array.isArray(t.skills)||t.skills.length>Math.min(4,level-1))throw Error('騎手育成データが不正です。');
         const skills=[];
         for(const n of t.skills){const prev=skills[skills.length-1];if(!n||!Number.isInteger(n.col)||!Number.isInteger(n.row)||n.col<0||n.col>5||n.row<0||n.row>3||(!prev&&n.row!==0)||(prev&&(Math.abs(prev.col-n.col)>1||Math.abs(prev.row-n.row)>1))||skills.some(x=>x.col===n.col&&x.row===n.row))throw Error('騎手スキルが不正です。');skills.push({col:n.col,row:n.row});}
         runner.df462OwnerJockey={g1Wins:t.g1Wins,level,points,unspent,skills};

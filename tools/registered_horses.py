@@ -132,7 +132,7 @@ def normalize(row: dict) -> dict:
             points = {k:points[k] for k in keys}
             unspent = (level-1)*5-sum(points.values())
             nodes = t.get('skills')
-            if unspent < 0 or not isinstance(nodes,list) or len(nodes) > (level-1)//3:
+            if unspent < 0 or not isinstance(nodes,list) or len(nodes) > min(4, level-1):
                 raise ValueError('Invalid owner jockey budget')
             path = []
             for n in nodes:
