@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1498892,
-      "intervalMinutes": 20,
-      "name": "ヴィクトリアマイル",
-      "horseKeys": []
-    },
-    {
       "slot": 1498893,
       "intervalMinutes": 20,
       "name": "オークス",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1798756770171,
-    "nextSlot": 1498964,
+    "asOfMs": 1798757226560,
+    "nextSlot": 1498965,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
