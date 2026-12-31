@@ -1516,12 +1516,6 @@
   ],
   "selectionHistory": [
     {
-      "slot": 1498827,
-      "intervalMinutes": 20,
-      "name": "菊花賞",
-      "horseKeys": []
-    },
-    {
       "slot": 1498828,
       "intervalMinutes": 20,
       "name": "天皇賞（秋）",
@@ -1915,9 +1909,9 @@
   "registrationSummary": {
     "version": 1,
     "registeredCount": 0,
-    "asOfMs": 1798678468981,
-    "nextSlot": 1498899,
+    "asOfMs": 1798679356561,
+    "nextSlot": 1498900,
     "nextCandidateCount": 0,
-    "nextFinal": true
+    "nextFinal": false
   }
 }
